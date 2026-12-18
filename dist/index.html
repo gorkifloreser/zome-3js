@@ -1,0 +1,267 @@
+<!doctype html><html lang="es"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zome · Caduaño</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#182d36;font:16px system-ui;background:#fafaf8}header,nav,.row,footer,.tools,.tabs{display:flex;align-items:center;justify-content:space-between;gap:9px}header{padding:0 3%;height:75px;border-bottom:1px solid #ddd}strong{font-size:22px;letter-spacing:-1px}small,.cap{font:12px monospace;letter-spacing:1.4px;text-transform:uppercase}.logo{display:flex;align-items:center;gap:12px}button,select{color:inherit;background:transparent;border:1px solid #d6dcda;border-radius:8px;padding:11px 15px;cursor:pointer;font:600 14px system-ui}button:hover{border-color:#e47b45}button.on,.primary{background:#173540;color:white;border-color:#173540}main{display:grid;grid-template-columns:1fr 352px;min-height:calc(100dvh - 75px)}article{position:relative;overflow:hidden;background:radial-gradient(ellipse at 49% 42%,#294653,#112733 78%);color:white;min-height:560px}canvas{position:absolute;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}nav,footer,.tools,#tag{position:absolute}nav,footer{left:4%;right:4%}nav{top:25px}article button{border-color:#54707a;background:#19313d;color:#eaf1f2}article .on{background:#eaf1f2;color:#163340}.tools{right:4%;bottom:78px;flex-direction:column}.tools button{width:41px;padding:8px;font-size:19px}footer{bottom:23px;font-size:13px;color:#bdcfd5}#tag{bottom:72px;left:4%;font:14px monospace;color:#ffd29c}aside{padding:26px;background:#fdfdfb}h2{font-size:23px;letter-spacing:-.7px;margin:6px 0 21px}label,.row{font-size:15px;font-weight:550}output{font:600 15px monospace;color:#a84b20}input[type=range]{width:100%;accent-color:#cd602d;margin:15px 0 22px;height:5px}.tabs button{flex:1;white-space:nowrap}.tabs{margin:10px 0}p{font-size:14px;color:#52636b;line-height:1.5}hr{border:0;border-top:1px solid #dce0df;margin:20px 0}.cap{color:#a45029}b{display:block;font-size:21px;margin-bottom:4px}aside small{letter-spacing:0;font:13px system-ui;color:#52636b}.primary{width:100%;padding:13px}dialog{width:min(600px,94vw);border:none;border-radius:16px;color:inherit;padding:26px}dialog::backdrop{background:#091d29aa}dialog p{font-size:16px}a{color:#ab4d24}#msg{max-width:75%;line-height:1.5}select{appearance:none;padding-right:32px;background:linear-gradient(45deg,transparent 50%,#234 50%) right 17px center/5px 5px no-repeat,linear-gradient(135deg,#234 50%,transparent 50%) right 12px center/5px 5px no-repeat}
+@media(max-width:800px){main{display:block}article{height:60dvh;min-height:400px}header{height:62px}header small,nav small,footer small{display:none}button{padding:9px 11px}strong{font-size:18px}nav{top:14px}aside{padding:21px}footer{bottom:12px}#tag{bottom:49px;font-size:12px}.tools{bottom:48px}}
+input[type=number]{width:86px;padding:6px;font:14px system-ui;border:1px solid #aaa;border-radius:6px;margin:4px}aside{max-height:calc(100dvh - 75px);overflow:auto}@media(max-width:800px){aside{max-height:none}} main{grid-template-columns:minmax(0,1fr) 390px}aside{padding:21px 24px 60px}h2{margin:4px 0 12px}hr{margin:16px 0}
+h3{font-size:16px;margin:10px 0}input[type=range]{margin:12px 0 17px}select{padding:7px 29px 7px 10px}button{padding:10px 11px}
+table{width:100%;font-size:14px;font-variant-numeric:tabular-nums;border-collapse:collapse;text-align:right}
+th,td{padding:6px 2px;border-bottom:1px solid #dfe7e3}th:first-child,td:first-child{text-align:left}
+th{color:#5b6d72;font-size:13px}i{width:11px;height:11px;display:inline-block;border-radius:50%;margin:0 3px}#status{padding:10px 13px;border-left:3px solid #c07335;background:#fbf0e2;color:#70390e}#report{margin:9px 0}#stage{position:absolute;bottom:74px;right:14%;left:5%;pointer-events:none}
+#tag{position:static;font-size:14px;margin-top:10px}#keys{display:flex;gap:10px;flex-wrap:wrap;font-size:13px}
+#keys span{display:flex;align-items:center;gap:2px}#mode{letter-spacing:1px}#pull{position:absolute;top:96px;left:4%;width:210px;border-radius:10px;background:#112733dc;padding:10px 14px}#pull input{margin:12px 0 3px}#pull output{color:#f9c587}#pull label{font-size:14px}
+#opt{background:#ac5129;border:0}summary{font-weight:600;font-size:15px;padding:11px 0;cursor:pointer}
+details{border-top:1px solid #dce0df;margin-top:10px}#formula{display:block;margin-bottom:12px}#fitmsg{font-size:14px;color:#87421d}#ratio .on{background:#22665d}button:disabled{opacity:.48;cursor:default}
+@media(max-width:1000px){#mode{display:none}}
+@media(max-width:800px){main{display:block}article{min-height:460px}aside{padding:18px}#pull{top:66px;width:178px;padding:7px 10px}#stage{bottom:46px}#tag{font-size:12px}nav{top:8px}nav button{padding:9px}header{gap:3px}header strong{font-size:17px}header button{padding:8px;font-size:13px}#keys{gap:5px;font-size:12px}#keys i{width:8px;height:8px}}
+</style><link rel="stylesheet" href="workshop.css"><link rel="stylesheet" href="purchase.css"><link rel="stylesheet" href="lab.css"><link rel="stylesheet" href="cam.css"><link rel="stylesheet" href="ari.css">
+<header><div class=logo><svg width="42" height="38" viewBox="0 0 44 38" stroke="#bb5527" fill="none" stroke-width="1.7"><path d="M2 28L7 15 22 3 37 15 42 28 22 36Z M2 28L16 19 22 3 28 19 42 28 M7 15L16 19 22 36 28 19 37 15 M11 31L16 19 28 19 33 31"/></svg><strong>Zome Caduaño</strong><small> / Bioconstrucción</small></div><div class="actions"><button id=bulk class=dark>STL de estudio</button><button id=measure>Fichas de taller</button><button id=portals>Puertas y ventanas</button><button id=mount>Armado DIY</button><button id=cncOpen>CNC</button><button id=forces>Cargas</button><button id=scrum>Scrum</button> <button id=guide>Guía</button></div></header>
+<main><article><canvas></canvas><nav><div class=tabs><button id=full>Zome</button><button id=crown>Corona</button><button id=detail>Nudos</button><button id=foot>Base</button><button id=tri>Paneles</button><button id=doorTab>Puertas</button><button id=windowTab>Ventanas</button><button id=seatOpen>Asiento 3D</button></div><small id=mode></small></nav>
+<div class=tools><button title="Acercar" id=plus>+</button><button title="Alejar" id=minus>−</button><button title="Restablecer" id=home>⟲</button></div>
+<div id=pull><div class=row><label for=e>Separación</label><output id=eo></output></div><label><input type=checkbox id=explodeAll checked> Todas las piezas</label><input id=e type=range value=0 max=100></div><div id=dimline></div><div id=compass hidden></div><div id=doorBadge hidden></div><div id=stockflag hidden></div><div id=bedFlag hidden></div><div id=stage><div id=keys></div><div id=tag></div></div><footer><span>Arrastra para girar · Rueda para acercar</span><small>Three.js</small></footer></article>
+<aside><div id=camTop></div>
+<div id=woodAlert role=alert hidden></div><div id=bedAlert role=alert hidden></div><div class=cap id=kicker></div><h2 id=head></h2>
+<button id=auditOpen>Revisar diseño y probar encastres ↗</button><div class=choices id=mainCounts><label>Lados<select id=n></select></label><label>Niveles<select id=layers></select></label><label>Sección<select id=section><option value=38>2×4</option><option value=89>4×4</option></select></label></div>
+<div id=stockPanel></div><button id=compare class=primary>Optimizar y comparar diseños <span>↗</span></button>
+<div class="tabs labActions" id=labActions><button id=bedOpen>Batea</button><button id=cadOpen>CAD por pieza</button></div>
+<div id=winner hidden role=status></div>
+<button id=buyOpen class=primary><span>Madera y costos</span><span id=buyPreview></span></button>
+<div id=modelActions class="tabs modelActions"><button id=saveOpen>Guardar modelo</button><button id=libraryOpen>Mis modelos</button></div>
+<div id=activeModel role=status hidden></div>
+<div id=openingIntro>
+<p>Elige un rumbo para abrir o cerrar un hueco. Los dos laterales quedan a plomo. La puerta arranca en el piso. La ventana empieza en el nivel elegido.</p>
+<div id=doorChoices>
+<div class=row><label for=doorCount>Puertas</label><select id=doorCount><option value=0>Sin puertas</option><option value=1>1 puerta</option><option value=2>2 puertas</option><option value=3>3 puertas</option><option value=4>4 puertas</option></select></div>
+<div class="camBar camDir" id=doorRumbos><button id=east>Oriente</button><button id=north>Norte</button><button id=west>Poniente</button><button id=south>Sur</button></div>
+<div id=doorControls hidden>
+<div class=row id=editRow><label for=editDoor>Editar puerta</label><select id=editDoor></select></div>
+<div class="camFields openingFields"><label>Ancho en bases<select id=doorBays></select></label><label>Alto en niveles<select id=doorHeight></select></label></div>
+<label class=keep><input id=keepBase type=checkbox checked> Conservar el aro del piso</label>
+<button id=equal hidden>Copiar a todas</button></div></div>
+<div id=winControls><h3>Ventanas</h3>
+<div class="camBar camDir" id=winRumbos><button id=winEast>Oriente</button><button id=winNorth>Norte</button><button id=winWest>Poniente</button><button id=winSouth>Sur</button><button id=winNE>Noreste</button><button id=winNW>Noroeste</button><button id=winSE>Sureste</button><button id=winSW>Suroeste</button></div>
+<div class="camFields openingFields" id=winFields hidden><label>Ancho en bases<select id=winBays></select></label><label>Alto en niveles<select id=winLevels></select></label><label>Inicia en nivel<select id=winStart></select></label><label>Giro extra, °<input id=winOffset type=number min=0 max=0 value=0 readonly></label></div></div>
+</div>
+<div id=doorPanel hidden>
+<div id=fitSummary role=status></div>
+<div id=apertureTools>
+<label for=focusFrame>Ver abertura</label><select id=focusFrame></select>
+<div class="camBar jambBar"><button id=lookAt>Acercar</button><button id=slice>Ver todo</button><button id=axesView>Ver ejes</button></div>
+<div class=tabs><button id=showGap>Hueco</button><button id=showBars>Barras a retirar</button></div>
+<div id=jambTools>
+<label for=jambNode>Nudo del lateral</label><select id=jambNode></select>
+<div class=camBar><button class=primary id=jambStudy>Aislar nudo</button><button id=jambPiece>Ver polín</button></div></div>
+<details id=railDetails><summary>Polines y ensambles</summary>
+<label for=railId>Pieza del vano</label><select id=railId></select>
+<div id=railSummary></div><div class=camBar><button id=railView>Ver pieza</button><button id=railStl>STL de estudio</button></div></details>
+<div id=doorTable></div>
+</div>
+<button id=referenceShell>Comparar sin aberturas</button>
+</div>
+<div id=vanosFiles hidden><h3>Aberturas de la retícula</h3><p id=frameState></p>
+<div class=camBar><button id=getFrames class=dark>Modelo y reporte ZIP</button><button id=frameList>CSV de barras</button><button id=verticesCSV>CSV de nudos</button><button id=frameBoards>CSV de polines</button></div>
+<p id=doorLimit class=alert></p>
+</div>
+<div id=shapeTools>
+<div class="tabs roofpick"><button id=peak>Punta</button><button id=sky>Ombligo al cielo</button></div>
+<div id=skySettings hidden><div class=row><label for=skyLevel>Aro superior</label><select id=skyLevel></select><button id=seeRim>Ver aro</button></div><p id=skySize></p></div>
+<div id=cutBox><div class=row><label for=cut>Proporción de corte</label><output id=cutVal></output></div><input id=cut type=range min=0.1 max=0.95 value=.625 step=any>
+<div class=tabs><button id=half>Mitad</button><button id=drop>Gota</button><button id=snap>Ajustar a nudo</button></div>
+<div id=outline></div>
+<div class=row><label for=spin>Giro extra por nivel</label><output id=spin>0° · Fijo</output></div>
+<details><summary>Cómo funciona el corte</summary><p id=polar></p><p>La fracción se mide desde la punta teórica al suelo respecto de la distancia entre polos. 0.5 alcanza el ecuador. Un valor mayor empieza a cerrar la base. La altura áurea se mide hasta el centro del último aro o la punta y usa el diámetro máximo entre ejes.</p><p>Ajustar a nudo usa el múltiplo de 1/N más próximo con al menos tres niveles y antes del polo inferior. Al elegir otros niveles, se vuelven a muestrear anillos enteros. La planta siempre tiene N lados. Se conserva el desfase natural de los nudos, sin giro adicional. <a href="https://timhutton.github.io/zomes/" target="_blank" rel="noopener">Referencia de la proporción · Tim Hutton</a></p></details></div>
+<div id=assembly hidden><div class=row><span id=stepLabel></span><button id=endStage>Salir</button></div><h3 id=course></h3><input id=step type=range min=0 max=8 value=0 step=1 aria-label="Etapa de armado"><div class=tabs><button id=prev>← Anterior</button><button id=next>Siguiente →</button></div>
+<div class=tabs id=partial><button id=before>Sin cerrar aro</button><button id=after>Aro cerrado</button></div><div id=stageInfo></div><button id=stagesCSV>CSV · etapas</button> <button id=stageDetail>Ver cargas</button>
+<p>Secuencia visual de estudio. No demuestra un orden de inserción ni la estabilidad provisional de piezas sueltas.</p></div></div>
+<div id=system class=tabs><button id=diamonds>Rombos</button><button id=triangulated>Triangulado</button></div><details id=dim><summary id=real></summary><div class=row><label>Ancho, mm <input id=width type=number min=75 max=105 step=.1 value=89></label><label>Espesor, mm <input id=thick type=number min=30 max=105 step=.1 value=38></label></div><p>Usa la sección medida. Las cifras iniciales suponen madera cepillada.</p></details>
+<div id=ringInfo hidden><h3>Aro del óculo</h3><p id=ringText></p><button class=primary id=seeNode>Inspeccionar un nudo del aro</button></div><div id=vertex>
+<div class=row><label for=k>Encuentro</label><select id=k></select><button id=front>De frente</button></div>
+<div class=tabs id=baseTabs><button id=atBase>Vértice</button><button id=bottom>Triángulo completo</button></div>
+<div id=memberRow><div class=row><label for=member>Barra</label><select id=member></select><button id=isolate>Aislar</button></div><div id=barlen></div></div><div id=angbox><table id=angles></table></div><p id=report></p>
+</div>
+<div id=panel hidden><p class=alert>Panel triangular independiente. Separa las tres barras para revisar sus milanos. El enlace entre paneles sigue pendiente.</p><div class=row><label for=family>Marco</label><select id=family></select><button id=single>Aislar</button></div><p id=info></p><p id=frameIssue class=alert></p><button id=frameFix>Ajustar diámetro a los marcos</button></div>
+<div id=shell hidden><div class=row><label for=view>Vista</label><select id=view><option>Perspectiva</option><option>Planta</option><option>Alzado</option></select></div><p id=counts></p>
+<p id=overlay></p></div>
+<div id=join><div class=row><label for=joint>Encastre</label><select id=joint><option value=wide>Milano ancha</option><option value=compact>Milano compacta</option><option value=straight>Lengüeta recta</option></select></div><p id=rec></p>
+<details><summary>Ajustar y comparar perfiles</summary><div class=row><label for=depth>Saliente integral</label><output id=dep></output></div><input type=range min=.1 max=45 value=14 step=.1 id=depth>
+<div class=row><label for=neck>Cuello de diseño</label><output id=neo></output></div><input type=range min=.1 max=65 value=20 step=.1 id=neck>
+<div class="labGrid jointFields"><label>Saliente, mm<input id=depthMM type=number step=.1 min=.1 max=3048 value=14></label>
+<label>Cuello, mm<input id=neckMM type=number step=.1 min=.1 max=3048 value=20></label>
+<label>Apertura por lado, %<input id=flarePct type=number min=.1 max=200 step=.1 value=32></label></div>
+<p id=keyval></p><p id=marginText aria-live=polite></p><button id=seekJoint>Ver límites de este perfil</button><p id=jointLimits></p>
+<p>Las dimensiones se aplican a los dos extremos de todas las barras del entramado. Guarda el modelo para comparar variantes. La apertura es el aumento lateral por cada 100 mm de saliente. El espesor lo determina la madera real.</p><p>La milano ancha da más madera al cuello y deja menos hombro de apoyo. La compacta conserva más hombro, con un cuello menor. La recta permite extracción lateral sin retención por ensanchamiento. Las tres permiten salir por el eje de entrada. La resistencia depende de la fibra, las cargas y el ajuste.</p></details>
+<div class=tabs><button id=sheet>Ver medidas</button><button id=probe>Prueba de ajuste</button></div></div>
+<div id=ratio><div class=row><label>Proporción áurea</label><output id=gold>φ</output></div>
+<div class=tabs><button id=hor>Horizontal</button><button id=ver>Vertical</button><button id=free>Libre</button></div></div>
+<small id=formula></small>
+<div class="row dimension" id=diamRange><label for=metres>Diámetro máximo</label><button id=big>30 m</button><span><input id=metres type=text inputmode=decimal autocomplete=off aria-label="Diámetro máximo en metros" aria-describedby="dimHelp dimError" value=6.00000> m</span></div><input type=range id=d aria-label="Ajustar diámetro máximo en mm" min=3000 max=30000 step=any value=6000>
+<div class="row dimension" id=heightRange><label for=heightMetres>Altura</label><span><input id=heightMetres type=text inputmode=decimal autocomplete=off aria-label="Altura en metros" aria-describedby="dimHelp dimError"> m</span></div><input type=range id=h aria-label="Ajustar altura en mm" min=1000 max=51000 step=any>
+<p id=dimHelp>Escribe en metros con punto o coma. Pulsa Intro o sal del campo para aplicar.</p><p id=dimError role=alert hidden></p>
+<button id=opt class=primary>Explorar ajuste sin reservas</button><p id=fitmsg></p>
+<div class=row id=nums></div>
+<p id=status></p><button class=primary id=loadOpen>Revisar estabilidad y cargas</button>
+<details id=exports><summary>Modelos de estudio</summary>
+<div class=row id=choice><label for=which>Pieza</label><select id=which></select></div>
+<div class=tabs><button id=stl>STL · pieza</button><button id=dxf>DXF · proyección</button></div><div class=tabs><button id=set>STL conjunto</button><button id=csv>CSV geometría</button></div>
+<p id=exportnote></p><button id=fullPack class=primary>Paquete de taller · ZIP</button></details>
+<details id=woodBalance><summary>Balance de madera</summary>
+<div class=row id=saw><label for=kerf>Corte, mm</label><input id=kerf type=number min=.1 max=30 step=.1 value=6><label for=trim>Por punta, mm</label><input id=trim type=number value=0 min=0 max=200></div>
+<p id=balance></p><button id=ret>CSV de sobrantes</button><p>Para comprar, usa la calculadora con reservas de sujeción. El ajuste sin reservas explora ±10 % del diámetro actual. Prioriza el aprovechamiento lineal y desempata por cantidad de retazos menores de 300 mm. Es una aproximación.</p></details>
+<details id=geomTests><summary>Verificación geométrica</summary><p id=check></p><div id=levels></div></details>
+<details id=nodeClearance><summary>Capacidad del router · nudo activo</summary><p id=clear></p>
+<label class=row>Altura libre real, mm<input id=height type=number min=0></label><label class=row>Plantilla, mm<input id=fixture type=number min=0 value=0></label><label class=row>Alcance útil, mm<input id=tool type=number min=0></label><label class=row>Fresa Ø, mm<input id=bit type=number min=0 step=.1></label><p id=test></p><p><a href="https://www.talastilla.mx/" target="_blank">Talastilla</a> · 624 132 1631<br><a href="https://www.signfactoryloscabos.com/" target="_blank">Sign Factory</a> · 624 143 4544<br><a href="https://tisa.mx/" target="_blank">TISA</a> · 624 105 0490</p></details>
+<p id=older><a href="rombos.html">Versión anterior · empalme recto</a></p></aside></main>
+<dialog><div class=row><strong>Encastres del zome</strong><button id=close>Cerrar</button></div>
+<h3>Ombligo al cielo</h3><p>Elige la abertura por nivel para mantener un perímetro entero. El nudo de borde cambia y se recalculan los perfiles. Los diámetros de madera son de la malla nominal sin revestimiento. El hueco por sí solo no garantiza ventilación para un temazcal. Mantén fuera la combustión y las brasas. Antes de cualquier uso se requiere evaluar ventilación, monóxido de carbono, calor, humedad, salida y evacuación. <a href="https://www.cdc.gov/natural-disasters/es/psa-toolkit/como-evitar-la-intoxicacion-por-monoxido-de-carbono.html" target="_blank">CDC · Monóxido de carbono</a>.</p>
+<h3>Armado de abajo hacia arriba</h3><p>El naranja identifica las barras del nivel nuevo. La base se considera inmóvil desde el primer paso. La comparación de cada aro completo con sus diagonales sueltas muestra la necesidad de verificar estabilidad provisional y arriostramiento. Falta calcular el apoyo real, las piezas a medio montar y el viento. El mazo sigue siendo el objetivo de diseño.</p>
+<h3>Del anillo a la corona</h3><p>La vista Nudos sigue el entramado seleccionado. Cada nudo tiene un plano local de referencia calculado a partir de la geometría de sus niveles vecinos. Los extremos se proyectan por separado sobre un tablón recto, con una misma cara exterior. Una normal a ese plano define la dirección de entrada común. Cada barra conserva su inclinación. Las bisectrices de los ejes proyectados dividen la madera en tantos sectores como brazos. Una cola de milano redondeada tallada en cada frontera encaja con la pieza contigua.</p>
+<p>La vista separada es un despiece visual. En los nudos, separar una pieza muestra su eje de inserción local con el extremo opuesto libre. Las piezas pueden salir en sentido inverso. La geometría limita la extracción en el plano, pero falta una retención transversal. No uses el ajuste por fricción como seguro contra succión de viento.</p>
+<h3>Qué falta verificar</h3><p>La geometría es local. Hay que comprobar físicamente el giro de sección y resolver la trayectoria de inserción en ambos extremos de una misma barra, resolver el cierre final, la base, la punta, la puerta y el arriostramiento. Los rombos pueden deformarse. Bajo una punta, N1 tiene tres diagonales. En el borde de un óculo convergen dos diagonales y dos tramos de aro. El modo triangulado suma dos barras por nudo interior. Cada barra H es un tramo de aro. Todas las familias cambian de referencia al conmutar. El último nivel combina dos diagonales y el anillo. La punta reúne todas las direcciones de la base.</p>
+<h3>Aberturas</h3><p>Elige de una a tres bases y la altura en niveles. El piso es el nivel cero. Los polines verticales comparten nudo con las barras ajustadas del contorno. Cada nivel tiene su propio tramo. La vista frontal oculta la mitad posterior para que se distinga la abertura. Vuelve a Zome para ver el conjunto.</p>
+<h3>Alternativa de paneles</h3><p>La pestaña Paneles divide cada rombo con un travesaño. Cada marco tiene tres piezas propias con encastres redondeados y biseles dados por la mitad del giro entre las caras contiguas. Al duplicar los cantos cambia el número de piezas por vértice. Falta la conexión entre marcos. La vista general muestra los encastres de los marcos viables. El coral indica las familias que hay que redimensionar.</p>
+<h3>Router de tres ejes</h3><p>En el nudo, el eje de la fresa debe coincidir con la normal común. El tablón necesita una plantilla inclinada. Verifica altura, alcance, sujeción, diámetro real de la herramienta, tolerancias y humedad. El 4×4 puede exigir registro por dos caras. DXF en mm para inspeccionar proyecciones, sin compensación ni trayectorias. El STL permite ensayar con plástico, sin representar la resistencia de la madera.</p>
+<h3>Exposición y uso</h3><p>Antes de construir, pide cálculo local y ensayos de apertura, cortante, aplastamiento y tracción, con viento de huracán, anclajes, palma y bajareque mojados. La madera expuesta requiere protección compatible contra humedad, termitas, radiación UV y fuego, y mantenimiento. La palma requiere evaluación aparte.</p>
+<p><a href="https://www.dougukan.jp/content_a/multilingual-text-guide-kigumi" target="_blank">Museo Takenaka · Kigumi</a> · <a href="https://www.jstage.jst.go.jp/article/jsms/55/4/55_4_367/_article" target="_blank">Estudio de colas de milano</a></p>
+</dialog><dialog id=board class=large><div class=sticky><strong>Scrum · Zome Caduaño</strong><button id=back>Cerrar</button></div>
+<p>Objetivo del producto · Kit de madera tallada y numerada, ensamblable solo con mazo de goma, sin electricidad ni ajustes en sitio, con destino comprobado para toda la madera.</p>
+<h3>Revisión activa</h3><div id=sprintLive></div><div id=sprintItems></div>
+<h3>Definición de terminado para obra</h3><p>Una sola revisión aprobada, tolerancias y montaje demostrados con madera real, pruebas de carga e ingeniería local, y balance de material con destinos comprobados. El visor no libera producción.</p>
+<button id=sprintCSV>Descargar seguimiento CSV</button> <a href="Zome.lean" download>Lean 4 · pruebas</a></dialog>
+<dialog class=large id=shop><div class=sticky><div><div class=cap id=revision></div><h2>Fichas de taller</h2></div><button id=shopClose>Cerrar</button></div>
+<div class=bar><label for=item>Familia</label><select id=item></select><button id=oneSTL>STL · barra</button><button id=allCSV>CSV · familias</button><button id=zip class=dark>ZIP por familia</button><button id=zipAll>Todos los STL</button></div>
+<p id=sheetLimit class=alert hidden></p><div id=drawing></div><div id=records></div></dialog>
+<dialog class=large id=analysis><div class=sticky><div><div class=cap>Viabilidad estructural · Orientación preliminar</div><h2>Estabilidad y cargas</h2></div><button id=analysisClose>Cerrar</button></div>
+<div id=rating></div>
+<section class=labBox><div class=cap>Prueba numérica · Fuerzas por barra</div>
+<h3>Cómo cambia el esfuerzo al variar la carga</h3>
+<div class=bar><label>Fuerza adicional total, kN <input id=action type=number min=0 max=100 step=.1 value=1></label><button id=stressButton class=dark>Simular 4 escenarios</button><button id=stressDownload hidden>CSV de fuerzas</button></div>
+<div id=stressResult aria-live=polite></div>
+<p>Entramado completo, nudos articulados, traslaciones fijas en la base y rigidez axial uniforme. Empuje lateral hacia −X o tirón vertical hacia arriba, distribuidos entre los nudos libres del lado +X. Puedes editar los pesos abajo. Las fuerzas indican demanda ideal. Quedan pendientes resistencia de las uniones, deslizamiento, pandeo, estabilidad durante el montaje, viento local y sismo.</p></section><details id=technical><summary>Ver cálculo por niveles y modificar pesos</summary><div id=assumptions><label>Palma húmeda, kg/m²<input id=palm type=number min=0 max=999 value=30></label><label>Bajareque, kg/m²<input id=wall type=number min=0 max=1500 value=100></label><label>Madera, kg/m³<input id=density type=number min=1 max=1500 value=500></label><label>Franjas de muro<select id=bands></select></label></div><label><input type=checkbox id=separate> El muro descarga su propio peso directamente a la cimentación</label>
+<div id=loads></div><button id=loadcsv>CSV · fuerzas por nivel</button></details></dialog>
+<dialog id=gauges><div class=row><strong>Un ensayo de ajuste</strong><button id=gaugeClose>Cerrar</button></div>
+<p id=gLabel></p><div id=gaugeMap></div><p>Imprime en plano, en milímetros y al 100 %. Prueba primero la ranura más holgada, sin forzar. Si se atora o hay que golpear fuerte, detente. Registra holgura y dimensiones reales.</p>
+<p>Estas muestras aíslan el perfil. No reproducen ángulos, fibra, humedad, giro, montaje global ni cargas. Un ajuste impreso no se transfiere directamente a madera. Para el taller, usa retazos de la misma sección y tratamiento. Confirma la compensación en CAM.</p><button id=getGauge class=primary>STL · cuatro muestras en una cama</button></dialog>
+<dialog id=cnc class=large><div class=sticky><div><div class=cap id=cncRev></div><h2>Comprobación CNC · 3 ejes</h2></div><button id=cncClose>Cerrar</button></div>
+<p>Cada extremo del entramado se evalúa por separado con la fresa alineada al eje del nudo. Las cifras iniciales son un ejemplo de mesa, fresa y plantilla. Sustitúyelas por las del taller.</p>
+<div class=bar><label for=machine>Equipo</label><select id=machine></select><button id=cncCSV>CSV de extremos</button></div>
+<p id=machineInfo></p>
+<div class=machineGrid>
+<label>Largo útil, mm<input type=number min=0 id=bedL></label><label>Ancho útil, mm<input type=number min=0 id=bedW></label>
+<label>Altura libre, mm<input type=number min=0 id=bridge></label><label>Recorrido Z, mm<input type=number min=0 id=travel></label>
+<label>Fresa Ø, mm<input type=number min=0 step=.1 id=cutter value=6></label><label>Filo útil, mm<input type=number min=0 id=flute value=60></label>
+<label>Plantilla, mm<input type=number min=0 id=jig value=15></label><label>Margen XY por lado, mm<input type=number min=0 id=border value=20></label></div>
+<div id=cncResult></div><div class=bar><button id=cncOnly>Solo conflictos</button><button id=cncAll>Todos los extremos</button></div><div id=cncList></div>
+<h3>Alcance de la comprobación</h3><p>Para cada barra del zome se calcula una envolvente rectangular en la posición de fresado de cada extremo. La altura incluye el largo inclinado. Se revisa la mesa con el largo paralelo a uno de los ejes, sin reposicionar. El paso es la profundidad teórica por la sección, sin sobrepaso. Para reducir el riesgo se señala cualquier fresa cuyo radio alcance el radio interior mínimo. El barrido de la fresa sobre la proyección es un muestreo con umbral numérico de 0.025 mm.</p>
+<p>El giro y la inclinación no se obtienen con un perfil plano del tablón. Se requiere verificar cada puesta, el acceso por ambas caras, la sujeción, el portaherramientas, el cuello, la salida, el radio real y la compensación en CAM. En marcos solo se comprueba la caja plana y una estimación de radios, con biseles pendientes. No se emite código de máquina ni se autoriza corte.</p>
+<p>Un resultado sin conflicto geométrico no certifica la pieza. El control del polín sigue activo para todo el lote. <a href="https://shop.carbide3d.com/pages/how-deep-can-i-cut" target="_blank">Altura y alcance</a> · <a href="https://www.protolabs.com/resources/design-for-machining-toolkit/" target="_blank">Radios interiores</a>.</p></dialog>
+<dialog class=large id=review><div class=sticky><div><div class=cap id=reviewTitle></div><h2>Revisión del diseño</h2></div><button id=reviewClose>Cerrar</button></div>
+<div id=verdict></div>
+<div class=bar><button id=openBench class=dark>Probar triángulo en 3D</button><button id=reviewCNC>Ver CNC</button><button id=reviewStats>Ver cargas</button><button id=reviewBuy>Madera y costos</button><button id=reviewScrum>Scrum</button></div>
+<h3>Configuración de prueba · 16 lados</h3><p>Ø máximo 3.40 m · 8 niveles de referencia · corte 0.625 · óculo N1 · giro adicional 0° · horizontal áurea · 2×4 · milano ancha. Elige cargarlo para sustituir los parámetros actuales. Se conservan las medidas de máquina.</p>
+<button id=pilot>Ver propuesta de prueba</button>
+<p class=alert>Para autorizar obra faltan el grado real de la madera, ensayos de tracción, cortante, aplastamiento y apertura, base, secuencia completa de montaje, viento y sismo del sitio, fuego, humedad y revisión profesional. Sin validación para ocupar como temazcal.</p></dialog>
+<dialog id=bench><div class=row><strong>Prueba de mesa · Tres piezas</strong><button id=benchClose>Cerrar</button></div>
+<p>Maqueta independiente del triángulo inferior. Conserva sus tres longitudes entre ejes a escala y usa un solo eje de entrada en los tres vértices. Los extremos se rediseñan para este ensayo plano.</p>
+<div class=row><label for=gap>Holgura por cara, mm</label><select id=gap><option value=".1">0.10</option><option value=".15" selected>0.15</option><option value=".2">0.20</option><option value=".3">0.30</option></select></div>
+<div id=sequence></div><div class=tabs><button id=earlier>← Anterior</button><button id=later>Siguiente →</button></div>
+<div id=benchInfo></div>
+<button class=primary id=printBench>STL de prueba · Tres piezas separadas</button>
+<p>Imprime sin reescalar, en milímetros. Encaja el plástico a mano, sin golpes. El modelo puede separarse por la misma dirección. No prueba el cierre entre marcos, el mazo en madera ni la resistencia.</p></dialog>
+<dialog id=buy class=large aria-labelledby="buyHeading">
+<div class=sticky><div><div class=cap id=buyRev></div><h2 id=buyHeading>Madera y costos</h2></div><button id=buyClose>Cerrar</button></div>
+<p id=buySpec></p><div class=buyLimit>Solo cotización · Obra y fabricación en serie bloqueadas</div><div id=buyBlock class=alert hidden></div>
+<div id=buyBody>
+<div id=buySummary></div>
+<div class=calculator>
+<div class=priceFields>
+<label><span id=priceLabel>Precio por tablón</span><input id=unitPrice type=text inputmode=decimal placeholder="Precio en MXN" autocomplete=off></label>
+<label>Tablones extra<input id=spares type=text inputmode=numeric value=0 autocomplete=off></label>
+<label>Flete y adicionales · MXN<input id=otherPrice type=text inputmode=decimal value=0 autocomplete=off></label>
+</div>
+<details id=buyExtras><summary>Cuna, taller y otros costos</summary>
+<div class=priceFields>
+<label>Cuna y topes · MXN<input id=buyextraFixture type=number min=0 max=1000000 step=.01></label>
+<label>Tarifa · MXN/h<input id=buyextraCam type=number min=0 max=1000000 step=.01></label>
+<label>Horas estimadas<input id=buyextraHours type=number min=0 max=1000000 step=any></label>
+<label>Otros · MXN<input id=buyextraOther type=number min=0 max=1000000 step=.01></label>
+</div></details><div id=buyTotal aria-live=polite></div>
+<p>Usa precios finales en pesos mexicanos, con impuestos incluidos. Los extras son opcionales. El precio se recuerda por sección en este navegador.</p>
+</div>
+<div class=bar><button class=dark id=buyReport>Guardar reporte · HTML</button><button id=buyFamilies>CSV · medidas</button><button id=buyBoards>CSV · tablones</button></div>
+<p class=buyHint>Abre el HTML en tu navegador para recalcular precios sin conexión, imprimir o guardar como PDF. Los CSV contienen las medidas y el reparto del modelo.</p>
+<div id=buyAdvice></div>
+<div class=boardView><div class=row><label for=boardPick>Inspeccionar tablón</label><select id=boardPick></select></div><div id=boardMap></div></div>
+<div id=buyDetails></div>
+</div></dialog>
+<dialog id=modelsDialog aria-labelledby="modelsHeading">
+<div class=sticky><h2 id=modelsHeading>Mis modelos</h2><button id=modelsClose>Cerrar</button></div>
+<p id=currentSpec></p>
+<label for=modelName>Nombre para el diseño actual</label>
+<div class="row saveForm"><input type=text id=modelName maxlength=80 autocomplete=off placeholder="Ej. Temazcal con óculo"><button id=saveNamed class=dark>Guardar modelo</button></div>
+<p id=modelMessage role=status></p>
+<div id=storedPanel>
+<label for=savedModels>Modelos de este navegador</label><select id=savedModels></select>
+<p id=storedSpec></p><div class="bar savedTools"><button id=loadModel class=dark>Abrir</button><button id=exportSaved>Descargar JSON</button><button id=deleteModel>Eliminar</button></div>
+<div id=deleteConfirm hidden><p id=deleteQuestion></p><div class=bar><button id=cancelDelete>Cancelar</button><button id=confirmDelete>Sí, eliminar</button></div></div>
+</div>
+<p id=emptyShelf>Todavía no hay modelos guardados.</p>
+<hr><h3>Copia para otro equipo</h3>
+<p>Los modelos y sus precios se quedan en este navegador. Descarga una copia si vas a borrar los datos del sitio o a cambiar de dispositivo. Cada archivo contiene una configuración y sus costos, sin las notas de Scrum.</p>
+<div class=bar><button id=exportNow>Descargar diseño actual</button><button id=importModel>Importar JSON</button><input type=file accept=".json,application/json" id=importFile hidden></div>
+</dialog>
+<dialog id=bedDialog class=large aria-labelledby=bedHeading>
+<div class=sticky><div><div class=cap>Transporte · Doble cabina</div><h2 id=bedHeading>¿Cabe cada pieza?</h2></div><button id=bedClose>Cerrar</button></div>
+<div class=bar><label for=bedPreset>Batea</label><select id=bedPreset><option value=typical>Referencia · 150 cm</option><option value=frontier>Frontier PRO-4X 2025</option><option value=hilux>Hilux doble cabina 2025</option><option value=v6>Frontier V6 PRO-4X 2025</option><option value=own>Mi camioneta</option></select></div><p id=bedSource></p>
+<div class=labGrid>
+<label>Largo interior, cm<input id=bedLength type=number min=1 max=800 step=.01></label>
+<label>Ancho libre, cm<input id=bedWidth type=number min=1 max=500 step=.01></label>
+<label>Alto libre, cm<input id=bedHeight type=number min=1 max=500 step=.01></label>
+<label>Margen total de largo, cm<input id=bedMargin type=number min=0 step=.1></label>
+<label>Separación, mm<input id=bedGap type=number min=0 max=200 step=.1></label>
+<label>Densidad, kg/m³<input id=bedDensity type=number min=1 max=1500></label>
+<label>Carga disponible, kg<input id=bedPayload type=number min=1 max=20000 placeholder="Opcional"></label>
+</div>
+<p>Se comprueba el largo exterior de cada pieza perfilada con ambos encastres, en línea recta y con la compuerta cerrada. Mide el espacio realmente libre. Si conoces el límite de carga, descuenta personas, equipo y embalaje.</p>
+<div id=bedResult aria-live=polite></div>
+<div class=bar><button id=bedCSV class=dark>Descargar reparto CSV</button></div>
+<details><summary>Qué incluye el cálculo de viajes</summary><p>Se acomodan las envolventes por filas y capas, de plano y de canto. Es una estimación para la madera ya cortada. Admite varios viajes. La lista indica agrupación por espacio y peso, sin verificar los ejes, el estibado o los amarres. Antes de salir comprueba los límites del vehículo y asegura los paquetes a los anclajes. <a href="https://www.nhtsa.gov/es/conduzca-seguro-asegure-su-carga" target="_blank" rel="noopener">Guía de sujeción</a></p></details>
+</dialog>
+<dialog id=cadDialog class=large aria-labelledby=cadHeading>
+<div class=sticky><div><div class=cap>Intercambio 3D · Estudio</div><h2 id=cadHeading>Piezas y conjunto</h2></div><button id=cadClose>Cerrar</button></div>
+<div id=cadStatus role=status></div>
+<div id=cadFields><div class=labGrid><label>Familia<select id=cadPart></select></label><label>Posición<select id=cadCopy></select></label><label>Formato<select id=cadFormat></select></label></div>
+<div class=bar><button id=cadOne class=dark>Descargar pieza</button><button id=cadKit>ZIP de esta pieza</button></div>
+<h3>Todo el modelo</h3><div class=bar><button id=cadAll class=dark>ZIP de todas las familias</button><button id=cadAssembly>Conjunto GLB</button></div>
+<p>El ZIP incluye un ejemplar por familia, posiciones, medidas y tablones. Abre el GLB en Blender para ver cada barra en su lugar. Las copias de una familia comparten malla. Hazla de usuario único para modificar una sola.</p>
+<details><summary>Elegir un formato para el taller</summary>
+<p><strong>STEP</strong> · Sólido para edición directa en CAD, sin historial paramétrico. Las barras conservan los redondeos. Los marcos usan un contorno poligonal.</p>
+<p><strong>OBJ y STL</strong> · Mallas trianguladas. Interpreta los números en mm al importar. GLB usa metros.</p>
+<p><strong>DXF</strong> · Cara exterior o interior cerrada y, en barras, curvas abiertas de cada extremo con arcos. Son referencias de geometría local. El taller tiene que definir las puestas y comprobar su CAM, su fresa, las tolerancias, el portaherramientas y el postprocesador antes de cortar.</p></details>
+</div><p id=cadMessage role=status></p></dialog>
+<dialog id=optDialog class=large aria-labelledby=optHeading>
+<div class=sticky><div><div class=cap>Selección de variantes · φ</div><h2 id=optHeading>Optimizar y comparar</h2></div><button id=optClose>Cerrar</button></div>
+<p id=optCurrent></p>
+<div class=labGrid>
+<label>Ø mínimo, m<input type=number id=optMin min=3 max=30 step=.00001></label>
+<label>Ø máximo, m<input type=number id=optMax min=3 max=30 step=.00001></label>
+<label>Proporción áurea<select id=optGold><option value=hor>Horizontal</option><option value=ver>Vertical</option><option value=both>Ambas</option></select></label>
+<label>Niveles desde<input type=number id=optFirst min=3 max=31 step=1></label>
+<label>Niveles hasta<input type=number id=optLast min=3 max=31 step=1></label>
+<label>Remate<select id=optPeak><option value=both>Punta y óculo</option><option value=same>Solo el actual</option><option value=tip>Solo punta</option><option value=open>Solo óculo</option></select></label>
+<label>Giro extra <output>0° · Fijo</output></label>
+<label>Aros a comparar<select id=optRings><option value=first>Solo el aro actual</option><option value=two>Aro actual, N1 y N2</option></select></label>
+<label>Precio por tablón, MXN<input type=text inputmode=decimal id=optPrice placeholder="Opcional"></label>
+<label>Reserva bajo puente, mm<input type=number id=optClear min=0 max=1000 value=10 step=.1></label>
+<label>Montaje en CNC<select id=optJig><option value=angle>Con plantillas inclinadas</option><option value=flat>Solo sobre mesa plana</option></select></label>
+</div>
+<div class=bar><button id=optRun class=dark>Buscar diseños</button><button id=optBed>Batea</button><button id=optCnc>Router de 3 ejes</button></div>
+<div id=optProgress role=status></div>
+<div id=optResults hidden>
+<div id=optCard></div><div class=bar><button id=optBest>Menos madera</button><button id=optChecked>Menos madera con cálculo de cargas</button></div>
+<div class=bar><label for=optChoice>Modelo</label><select id=optChoice></select><button id=optUse class=dark>Aplicar al visor</button><button id=optExport>Comparativa CSV</button></div>
+<div class=scroll id=optList></div><p id=optFacts></p></div>
+<details><summary>Cómo se elige la mejor opción</summary>
+<p>Se conserva el número de lados, la sección medida, el corte de la gota y los perfiles. Cada alternativa usa φ entre su altura real y diámetro máximo. Se comprueban el largo con salientes, la sección, los tablones de 3,048 mm con saneado y corte, la batea, las dimensiones del router y el acceso estimado de la fresa en los dos extremos. Se permiten varios viajes. La sujeción de la carga queda fuera de la puntuación.</p>
+<p>Primero se minimizan los tablones de compra. Se distingue la variante más económica que admite los cuatro cálculos de fuerzas de referencia. Esa prueba matemática no da una capacidad de carga. El pico es el mayor valor absoluto en una barra entre cuatro casos con la misma referencia de Cargas. Se usan 500 kg/m³ de madera, 30 kg/m² de palma, 100 kg/m² de muro en dos franjas y fuerzas adicionales de 1 kN. Los pesos personalizados se prueban aparte en Cargas. En empate se elige menos volumen fuera de las piezas, menos retazos cortos y mayor cercanía a las medidas originales. El costo usa el precio por tablón y las reservas e importes adicionales de Madera y costos. El desperdicio incluye saneado, viruta, cortes y sobrantes, sin contabilizar como aprovechada la madera sin destino.</p>
+<p>Se exploran tamaños por intervalos y se ajusta el diámetro hasta el límite de los patrones de corte encontrados. Luego se recalculan en 3D los finalistas. Es el mejor resultado de la muestra. Para una lista fija de piezas la cota inferior divide la suma de reservas más un corte por pieza entre el largo útil más un corte, y redondea hacia arriba. El mínimo global entre todas las formas, el ajuste real en taller y el armado con mazo siguen sin demostrar. El óculo elimina niveles desde la punta. La selección usa el entramado triangular íntegro, sin puertas.</p>
+</details></dialog>
+<script type=module src="studio.js"></script></html>

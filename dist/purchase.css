@@ -1,0 +1,86 @@
+#buyOpen{display:flex;justify-content:space-between;align-items:center;margin:12px 0;gap:4px;background:#185750;border-color:#185750;padding:12px 11px}
+#buyOpen:hover{background:#103d39}
+#buyPreview{font-size:13px;font-weight:500;color:#d2f1ee;font-variant-numeric:tabular-nums}
+.dimension{gap:6px}
+.dimension span{background:#fff;display:flex;gap:5px;align-items:center;border-radius:7px;border:1px solid #b6c6c5;padding:8px 9px;color:#983f19;font-weight:600}
+.dimension input{background:transparent;color:inherit;border:0;outline:0;text-align:right;width:8.4ch;padding:0;font:600 16px ui-monospace,monospace}
+.dimension span:focus-within,.priceFields input:focus{outline:2px solid #1f766b;outline-offset:2px}
+#big{font-size:12px;padding:6px;white-space:nowrap;margin-right:auto}
+#dimHelp,#dimError{font-size:13px;margin:0 0 12px}
+#dimError,.invalid{padding:10px;border-radius:6px;background:#ffefd9;color:#8a3217}
+#buy{color:#18353c;font-variant-numeric:tabular-nums}
+#buy .sticky{flex-wrap:nowrap}
+#buy .cap{letter-spacing:1px}
+#buySpec{font-weight:550}
+.buyTiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:#d8e3df;overflow:hidden;border:1px solid #d8e3df;border-radius:10px}
+.buyTiles>div{padding:13px;background:#f3f8f6;overflow-wrap:anywhere}
+.buyTiles span{color:#496766;font-size:13px}
+#buy .buyTiles b{font-size:clamp(16px,2vw,22px);letter-spacing:-.03em;line-height:1.25}
+#buySummary .buyTiles>div:first-child{background:#17544f;color:white}
+#buySummary .buyTiles>div:first-child span{color:#d1ebe7}
+#buy .request strong,#buyTotal strong{font-size:16px;letter-spacing:0;color:#173e3c}
+.calculator{border-radius:13px;padding:16px;background:#f5f1e9;border:1px solid #e2dccf}
+.priceFields{display:grid;gap:12px;grid-template-columns:1.3fr .8fr 1.3fr}
+.priceFields label{display:flex;flex-direction:column;justify-content:space-between;gap:6px;font-size:14px}
+.priceFields input{width:100%;min-width:0;padding:10px 8px;border-radius:7px;border:1px solid #acb8b6;color:#173e3c;font:600 16px system-ui}
+#buyTotal{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:15px;padding:13px 0;border-block:1px solid #d6cfc0}
+#buyTotal span{color:#536664;font-size:14px;display:block}
+#buyTotal b{font-size:clamp(21px,2.6vw,28px);color:#9b4119;line-height:1.2;margin:0;overflow-wrap:anywhere}
+#buyTotal strong{display:block;margin:3px 0}
+#buyTotal p{margin:0}
+#buy .calculator p,#buy .buyHint{font-size:13px;margin:9px 0 0}
+#buy .buyHint{margin:0 0 13px}
+#buy li{margin:0 0 7px;font-size:14px;line-height:1.48}
+#buy ol{padding-left:23px}
+#buy li::marker{font-weight:650;color:#a24b24}
+#buy h3{font-size:18px}
+#buy .scroll{max-height:47dvh}
+#buy th{position:sticky;top:0;background:#f2f6f5}
+#buy td:first-child{font-weight:600;color:#19564f}
+#buy tr:nth-child(even){background:#fafbf9}
+.boardView{padding:14px;border-radius:10px;border:1px solid #d8e3df;margin-bottom:22px}
+#boardMap p{margin:8px 0 0;font-size:14px}
+.timberStrip{display:flex;margin:15px 0 12px;border-radius:6px;overflow:hidden;height:29px;background:#e5ebe9}
+.timberStrip span{display:block}
+.tone0{background:#1a615b}.tone1{background:#59a59b}.waste{background:#c35a28}.remnant{background:repeating-linear-gradient(115deg,#ebe6d6 0 4px,#d7ceac 4px 6px)}
+.partTag{display:inline-block;margin:2px;padding:4px 8px;color:#245951;background:#edf4ef;border-radius:5px;font:13px ui-monospace,monospace}
+@media(max-width:690px){
+ .buyTiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .buyTiles>div{padding:11px}
+ .priceFields{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .priceFields label:first-child{grid-column:1/-1}
+ #buyTotal{display:grid}
+ .calculator{padding:12px}
+ #buy .bar button{flex:1;white-space:nowrap}
+ #buy .bar button:first-child{flex-basis:100%}
+ #buy p{font-size:14px}
+}
+@media(max-width:385px){.dimension label{font-size:13px}.dimension span{padding:7px 6px}.dimension{gap:4px}#buyOpen{font-size:13px}#buyPreview{font-size:12px}}
+.readiness{margin:14px 0;padding:16px 18px;border:1px solid #dcc8b5;border-radius:12px;background:#faf5ee}
+.score{display:flex;align-items:center;gap:18px}
+.score strong{font-size:30px;letter-spacing:-.04em;color:#913622;white-space:nowrap}
+.score b{margin:2px 0}
+.score small{color:#764923;letter-spacing:.07em}
+.readiness p{margin:8px 0 0}
+.readiness li{margin-bottom:6px;font-size:15px;line-height:1.5}
+.readiness summary{padding-bottom:0}
+.modelActions{gap:8px;margin-top:8px}
+.modelActions button{padding:10px 6px;border-color:#adbfba;color:#164b46;font-size:13px}
+#activeModel{font-size:13px;color:#245951;margin:8px 0 12px;overflow-wrap:anywhere}
+#modelsDialog{padding-top:0;max-height:90dvh}
+#modelsDialog .sticky{background:white}
+#modelsDialog p{font-size:14px}
+#modelsDialog button{font-size:14px}
+#modelsDialog input[type=text],#savedModels{font:16px system-ui;color:#173e3c;background:white;border-radius:8px;border:1px solid #b6c6c5;width:100%;padding:10px;min-width:0}
+.saveForm,#savedModels{margin-top:8px}
+.saveForm button{white-space:nowrap}
+#modelMessage,#deleteQuestion,#storedSpec{overflow-wrap:anywhere}
+#modelMessage:empty{display:none}
+#modelMessage{padding:10px;background:#edf4ef;color:#23584e}
+#modelMessage.invalid,#deleteConfirm{background:#fff0e3;color:#8a3217}
+#storedPanel{padding:18px 0 6px;margin-top:18px;border-top:1px solid #dae1dd}
+#deleteConfirm{padding:8px 14px;border-radius:9px}
+#deleteModel,#confirmDelete{color:#963c27}
+#modelsDialog .bar{gap:7px;padding:4px 0}
+@media(max-width:540px){.saveForm{flex-wrap:wrap}.saveForm button{width:100%}#modelsDialog{padding:0 14px 18px}#modelsDialog .bar button{padding:8px 9px;font-size:13px}}
+.buyLimit{color:#883715;font-size:14px;font-weight:600;margin:0 0 14px}

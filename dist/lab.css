@@ -1,0 +1,51 @@
+#compare{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#ac5027;border-color:#ac5027;margin:14px 0 9px;padding:12px;font-weight:650}
+#compare:hover{background:#913810}
+#opt.primary{background:white;border:1px solid #bccbc9;color:#304d52}
+.labActions button{flex:1;padding:9px 4px;font-size:14px}
+#bedAlert,#bedOpen.tooLong{background:#ffeadf;color:#792c17;border-color:#d98254}
+#bedAlert,#winner{border-left:4px solid #be552a;padding:10px 13px;border-radius:7px;margin:8px 0 14px;font-size:14px;line-height:1.45}
+#winner{background:#e7f2ef;color:#1a4a43;border-color:#23665e}
+#bedFlag{position:absolute;bottom:14%;left:4%;max-width:80%;border-radius:7px;background:#943b1b;color:white;padding:8px 12px;font:600 14px system-ui}
+#stockflag:not([hidden])+#bedFlag{bottom:calc(14% + 44px)}
+.labGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr));gap:11px 15px;margin:16px 0}
+.labGrid label{display:flex;flex-direction:column;justify-content:space-between;gap:6px;font:550 14px/1.35 system-ui;color:#37535a;min-width:0}
+.labGrid input,.labGrid select,#optChoice,#bedPreset{padding:9px 10px;font-size:16px;border:1px solid #aac1be;border-radius:8px;background:white;color:#172f37;max-width:100%;min-width:0;width:100%;font-variant-numeric:tabular-nums}
+.labGrid input:focus,.labGrid select:focus{outline:2px solid #247568}
+.labGrid input:invalid{border-color:#b84426}
+#bedPreset,#optChoice{width:auto}
+.jointFields{grid-template-columns:1fr 1fr;gap:10px}
+.jointFields label:last-child{grid-column:1/-1}
+#optDialog,#cadDialog,#bedDialog{color:#16353b;line-height:1.45;font-variant-numeric:tabular-nums}
+#optDialog .labGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.labBox{border:1px solid #ccdad7;background:#f6faf8;margin:14px 0;padding:15px;border-radius:10px}
+#optCard{background:#133941;color:#f1f6f4;border-radius:12px;padding:18px;margin:14px 0}
+#optCard .cap{color:#ffc790}
+#optCard h3{font-size:22px;letter-spacing:-.4px;margin:8px 0 14px}
+#optCard p{color:#e1edec;margin:8px 0}
+#optCard .buyTiles{background:#386167;color:#22444a;border-color:transparent}
+#optCard .buyTiles>div{background:#1b4a50;color:#c7dedc;font-size:13px}
+#optCard .buyTiles b,#bedResult .buyTiles b{display:block;color:inherit;font-size:19px}
+#optCard .buyTiles b{color:#fff}
+#optList{max-height:43dvh}
+#optList thead{position:sticky;top:0;background:#f3f7f6;z-index:1}
+#optList button{padding:6px 8px;font-size:14px}
+#optList tr.chosen button{background:#205f58;color:#fff;border-color:#205f58}
+.bedScale{height:15px;border-radius:4px;background:#dfe9e6;position:relative;margin:19px 0 6px}
+.bedScale div{background:#287269;height:100%;border-radius:4px}
+.bedScale span{position:absolute;height:25px;width:3px;top:-5px;background:#b34a1c}
+.lossbar{display:flex;height:9px;border-radius:5px;overflow:hidden;margin:14px 0 8px;background:#f1ad6f}
+.lossbar div{background:#73cec0}
+#optProgress{font-size:14px;color:#245958}
+#optProgress:not(:empty){padding:10px 0}
+#optDialog .bar,#cadDialog .bar,#bedDialog .bar{flex-wrap:wrap}
+@media(max-width:650px){
+#optDialog .labGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#optDialog .labGrid label:last-child{grid-column:1/-1}
+#bedFlag{bottom:17%;font-size:12px}
+#stockflag:not([hidden])+#bedFlag{bottom:calc(17% + 40px)}
+#optCard{padding:12px}
+#optCard .buyTiles b{font-size:16px}
+#optChoice{width:100%}
+.large .sticky h2{font-size:20px}
+}
+#optCard p.caution{border-top:1px solid #507276;padding-top:10px;color:#ffd09a;font-weight:600}

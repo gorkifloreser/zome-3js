@@ -1,0 +1,55 @@
+#seatLab{width:min(1230px,97vw);height:min(850px,94dvh);max-width:98vw;max-height:96dvh;padding:0;background:#fdfdfb;color:#17343e;border:0;border-radius:17px;overflow:hidden;font:16px/1.42 system-ui}
+#seatLab[open]{display:flex;flex-direction:column}
+#seatLab::backdrop{background:#0b2433bb;backdrop-filter:blur(3px)}
+#seatLab *{box-sizing:border-box}
+#seatLab button{font-size:14px;padding:9px 12px;border-radius:9px}
+#seatLab button:focus-visible,#seatLab select:focus-visible,#seatLab input:focus-visible{outline:3px solid #cb6427;outline-offset:2px}
+#seatLab .ariTop{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 22px}
+.ariOver{color:#a5451f;font:600 13px/1.5 monospace;letter-spacing:1.6px}
+#seatLab h2{margin:1px 0 0;font-size:clamp(21px,2.3vw,30px);letter-spacing:-1px}
+.ariLayout{display:grid;grid-template-columns:minmax(0,1fr) 355px;min-height:0;flex:1;border-top:1px solid #d4dedd}
+#ariOptions,#ariDisplay{min-height:0;min-width:0;overflow:auto;padding:18px}
+#ariOptions{display:flex;flex-direction:column;gap:13px}
+#ariOptions>*{flex-shrink:0}
+#ariDisplay{background:radial-gradient(ellipse at 45% 42%,#2c4c58,#0d2531 85%);color:#eff8f8;display:flex;flex-direction:column;gap:12px}
+#ariModes,.ariButtons,#ariMovement div,.ariZoom{display:flex;gap:6px;flex-wrap:wrap}
+#ariDisplay button{border-color:#67818a;background:#122e3c;color:#f4f9fa;flex:auto}
+#ariDisplay button.picked,#ariDisplay #ariPlay{background:#dfeeed;color:#133742;border-color:transparent}
+#ariDisplay button:hover:not(:disabled){border-color:#ffc679}
+#ariDisplay button:disabled{opacity:.55}
+.ariStage{position:relative;flex:1;min-height:200px;display:flex;flex-direction:column;gap:4px}
+#ariView{position:relative;inset:auto;display:block;flex:1;min-height:130px;width:100%;height:0;cursor:grab}
+#ariView:active{cursor:grabbing}
+#ariLegend,#ariCaption{font-size:14px;color:#d4e4e9}
+#ariLegend{display:flex;flex-wrap:wrap;gap:5px 14px;justify-content:center}
+#ariLegend>*{font-size:inherit;letter-spacing:0;font-weight:550;font-style:normal}
+#ariLegend>*:before{content:'';display:inline-block;background:#55c9bd;width:10px;height:10px;border-radius:100%;margin-right:6px}
+#ariLegend b:before{background:#f2aa5c}
+#ariLegend em:before{background:#ff8959}
+.ariZoom{position:absolute;bottom:34px;right:0;flex-direction:column}
+#ariDisplay .ariZoom button{width:38px;height:38px;padding:2px;font-size:20px}
+#ariMovement{background:#0d23308a;border-radius:11px;padding:11px 15px}
+#ariMovement label{font-size:15px;font-weight:550;display:flex;justify-content:space-between;gap:6px}
+#ariMovement output{font-family:monospace;color:#ffc47d}
+#ariSlide{margin:9px 0 14px;width:100%;accent-color:#e97c44}
+#ariReadout:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;border-top:1px solid #425d68;padding-top:12px}
+#ariReadout>div{font-size:14px;flex:auto;color:#ccdde1}
+#ariReadout strong{display:block;color:#fff;font-size:21px;font-variant-numeric:tabular-nums}
+#ariOptions label{display:block;min-width:0;font-weight:600;font-size:14px}
+#ariOptions input,#ariOptions select{display:block;min-width:0;max-width:100%;width:100%;border:1px solid #bdcfcc;border-radius:8px;font:500 16px system-ui;padding:9px 10px;margin:5px 0 0;background-color:white;color:#14383f}
+#ariOptions select{padding-right:28px;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#26505c 50%),linear-gradient(135deg,#26505c 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+.ariTwin{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#ariResult{font-size:15px;background:#fff0e0;color:#883809;padding:12px 14px;border-radius:10px}
+#ariResult div{margin-top:4px}
+#ariOptions details{margin:0;padding-top:10px;font-size:15px}
+#ariOptions summary{cursor:pointer;font-weight:650}
+#ariOptions p{font-size:15px;margin:9px 0 4px;line-height:1.45}
+#ariOptions a{color:#18655e}
+#ariChecks{padding-left:20px}
+#ariChecks li{margin-bottom:8px}
+.dimWarn::marker{color:#cc5729}.dimOK::marker{color:#197362}
+#ariSave,#ariFix{color:white;background:#19675e;border:0}
+.ariNote{color:#56666d}
+#ariOptions .ariButtons button{flex:auto}
+@media(max-width:900px){#seatLab{height:97dvh;width:98vw}#seatLab .ariLayout{display:block;overflow:auto}#ariOptions{overflow:visible}#ariDisplay{min-height:530px;height:73dvh;max-height:700px}#seatLab .ariTop{padding:10px 14px}#seatLab #ariModes button{padding:7px 9px}#ariDisplay{padding:12px;gap:9px}#ariReadout>div{font-size:13px}#ariReadout strong{font-size:17px}#ariMovement{padding:9px}#ariMovement button{padding:8px 7px}#ariLegend,#ariCaption{font-size:13px}#ariLegend{gap:4px 9px}#ariReadout>div{flex:1}#ariReadout{align-items:flex-end}}
+@media(max-height:650px) and (min-width:901px){#ariDisplay{padding:9px;gap:6px}.ariStage{min-height:185px}#seatLab .ariTop{padding:6px 15px}}
