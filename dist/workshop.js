@@ -316,7 +316,9 @@ const work=[
  [15,'Costos variables','Editar precio por polín, repuestos, cuna, horas y gastos. Comprobar el total con centavos.','Verificado'],
  [15,'Prueba en madera','Validar la unión local, el apoyo, el montaje y la máquina antes de liberar un lote.','Bloqueado'],
  [20,'Milano con asiento','Ver dos piezas en 3D con el cruce del nudo, comparar secciones, comprobar diámetros y ver el deslizamiento.','Implementado'],
- [20,'Prueba de montaje','Validar radio, entrada del cortador, testa, salida lateral, registro, nudo completo y resistencia física antes de modificar el lote.','Bloqueado']
+ [20,'Prueba de montaje','Validar radio, entrada del cortador, testa, salida lateral, registro, nudo completo y resistencia física antes de modificar el lote.','Bloqueado'],
+ [21,'Núcleo de retazos','Comparar planos de entrada, alojamiento abierto, tamaño del bloque y separación entre vecinos por nivel. Exportar el nudo de estudio.','Implementado'],
+ [21,'Cierre del núcleo','Resolver levantamiento, juntas de encolado, giro entre extremos y acceso del útil. Probar armado, carga y humedad antes de usar.','Bloqueado']
 ]
 function scrum(info,save){
  $('scrum').onclick=()=>{

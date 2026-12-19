@@ -53,10 +53,11 @@ import {pieceBook,activeNodes,heightOf,nodeSamples,signature,station,matrixFor,a
 import {install,zipStudy,dxf,stlFrom} from './workshop.js'
 import {installPurchase} from './purchase.js'
 import {installModels,captureFields,applyFields} from './models.js'
+import {installHub} from './hub-ui.js'
 import {installSeat} from './ari-ui.js'
 import {installCam} from './cam-ui.js'
 import {defaultStock} from './cam-core.js'
-let openSeat
+let openSeat,openHub
 let stock=10*12*25.4,cell,sku='',price=null
 const colors=[0xf4ac60,0x60bcb6,0xd9744e,0xffda9c,0x93b2db,0xc896ad],names=['A','B','C','D']
 const num=id=>+$(id).value,f=(x,k=2)=>x.toFixed(k),angle=x=>f(deg(x),3)+'°',m=x=>f(x/1000,5)+' m',clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
@@ -913,6 +914,7 @@ if(typeof window!=='undefined'){
   $(dirIds[i]).onclick()
  })
  openSeat=installSeat(info,save)
+ openHub=installHub(info,save)
  $('skyLevel').disabled=true
  $('doorTab').onclick=()=>openFrameTab('Puertas')
  $('windowTab').onclick=()=>openFrameTab('Ventanas')
@@ -966,16 +968,17 @@ if(typeof window!=='undefined'){
  // section, price and stock. Tab navigation must not overwrite a selection.
  $('section').value=defaultStock[3]
  ;({stock,price,sku}=cell.material(defaultStock[3]))
- if(!location.hash||['#zome9','#zome10','#paneles','#asiento','#muesca','#fresas','#ventanas','#francesas','#cnc','#taller','#inicio','#optimizar','#temazcal','#rumbos','#puertas'].includes(location.hash)){
+ if(!location.hash||['#zome9','#zome10','#paneles','#hub','#asiento','#muesca','#fresas','#ventanas','#francesas','#cnc','#taller','#inicio','#optimizar','#temazcal','#rumbos','#puertas'].includes(location.hash)){
   for(const [id,v] of Object.entries({n:16,layers:7,depth:10,neck:13,joint:'compact'}))$(id).value=v
   setPreset(5,false);chosen=[];windows.dirs=[]
  }
 }
 function visit(hash){
  if(!cell)return route(hash)
- for(const v of ['designer','bitsLab','camLab','seatLab'])if($(v).open)$(v).close()
+ for(const v of ['designer','bitsLab','camLab','seatLab','hubLab'])if($(v).open)$(v).close()
  route(hash)
  if(hash==='#asiento')openSeat()
+ if(hash==='#hub')openHub()
  if(hash==='#muesca'){$('makeCam').click();$('testOpen').click()}
  if(hash==='#paneles')switchTo('tri')
  if(hash==='#fresas')$('openBitKit').click()

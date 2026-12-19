@@ -18,7 +18,7 @@ export function seatView(canvas){
  scene.add(group)
  function reset(){
   zoom=1
-  ;[yaw,pitch]=({profile:[0,0],tools:[0,.1],zome:[.38,.45],socket:[.48,.8],tongue:[.62,-.63],node:[.34,.27]})[state?.mode]||[.91,.38]
+  ;[yaw,pitch]=({hub:[.22,.45],hubPlan:[0,0],hubCore:[.29,.55],hubBlank:[.2,.4],profile:[0,0],tools:[0,.1],zome:[.38,.45],socket:[.48,.8],tongue:[.62,-.63],node:[.34,.27]})[state?.mode]||[.91,.38]
   if(state?.mode==='zome'){
    const at=state.context.origin.clone().applyMatrix4(state.context.world)
    yaw=Math.atan2(at.x,at.z)-.25
@@ -49,6 +49,30 @@ export function seatView(canvas){
   if(!state)return
   const {r,context,pair,mode,sep,cam}=state
   const whole=mode==='zome',cut=mode==='profile'
+  if(state.hub){
+   group.quaternion.identity()
+   if(mode==='hubBlank'){
+    const {a,x,y,count,L,pad}=r.stock
+    for(let i=0;i<count;i++){
+     make(new T.BoxGeometry(Math.ceil(L+2*pad),r.w,r.t),i%2?0xcf8550:amber,V(0,(i-(count-1)/2)*r.w))
+    }
+    const plan=state.hub.outline.map(([u,v])=>V(u*Math.cos(a)+v*Math.sin(a)-x,v*Math.cos(a)-u*Math.sin(a)-y,r.t/2+.8))
+    plan.forEach((p,i)=>rod(p,plan[(i+1)%plan.length],0x0c545a,1.3))
+   }else{
+    const core=solid(state.hub.arr,teal,0)
+    const shades=new Float32Array(state.hub.arr.length).fill(1)
+    for(const [from,to] of state.hub.floors)shades.fill(.28,from*3,to*3)
+    core.geometry.setAttribute('color',new T.BufferAttribute(shades,3))
+    core.material.vertexColors=true
+    if(mode!=='hubCore')for(const {arr,f} of state.hub.tails){
+     // Lift entirely out of the common face before spreading the stubs.
+     const d=Math.max(0,sep-30)*1.35
+     const m=solid(arr,amber,Math.min(1,sep/30)*(r.p.pocket+3))
+     m.position.x=d*Math.cos(f.a);m.position.y=d*Math.sin(f.a)
+    }
+   }
+   draw();return
+  }
   if(whole||mode==='node'){
    for(const line of context.lines){
     if(!whole&&!line.touch)continue
@@ -107,6 +131,7 @@ export function seatView(canvas){
   camera.position.copy(view).multiplyScalar(80000);camera.lookAt(0,0,0)
   camera.updateProjectionMatrix();camera.updateMatrixWorld()
   if(gl){gl.setSize(W,H,false);gl.render(scene,camera)}
+  else if(state.hub)depthRender(ctx,canvas,W,H,group,camera,light,view)
   else raster(ctx,canvas,W,H,group,camera,light,view)
  }
  function scale(d){zoom=Math.max(.4,Math.min(7,zoom*d));draw()}
@@ -147,4 +172,44 @@ function raster(ctx,canvas,W,H,group,camera,light,view){
   for(const q of pts)ctx.lineTo((1+q.x)*W/2,(1-q.y)*H/2)
   ctx.closePath();ctx.strokeStyle=ctx.fillStyle=color;ctx.lineWidth=.65;ctx.fill();ctx.stroke()
  }
+}
+
+// Socket floors, shoulders and the stock trace intersect in projection.
+// Use a per-pixel depth buffer in the software fallback, too.
+function depthRender(ctx,canvas,W,H,group,camera,light,view){
+ const w=canvas.width=W*2,h=canvas.height=H*2
+ const frame=ctx.createImageData(w,h),data=frame.data
+ const depth=new Float64Array(w*h).fill(Infinity),sun=light.position.clone().normalize()
+ const A=V(),B=V(),C=V(),n=V(),e=V(),color=new T.Color()
+ group.traverse(o=>{
+  if(!o.isMesh)return
+  const {attributes:{position:p,color:shade},index}=o.geometry
+  const point=(v,i)=>v.fromBufferAttribute(p,index?index.getX(i):i).applyMatrix4(o.matrixWorld)
+  for(let i=0;i<(index?.count??p.count);i+=3){
+   point(A,i);point(B,i+1);point(C,i+2)
+   n.subVectors(B,A).cross(e.subVectors(C,A)).normalize()
+   if(n.dot(view)<=0)continue
+   const s=(shade?.getX(i)??1)*(.38+.98*Math.max(0,n.dot(sun)))
+   color.copy(o.material.color).multiplyScalar(s).convertLinearToSRGB()
+   const red=255*color.r,green=255*color.g,blue=255*color.b
+   for(const v of [A,B,C]){
+    v.project(camera);v.x=(1+v.x)*w/2-.5;v.y=(1-v.y)*h/2-.5
+   }
+   const x0=Math.max(0,Math.ceil(Math.min(A.x,B.x,C.x))),x1=Math.min(w-1,Math.floor(Math.max(A.x,B.x,C.x)))
+   const y0=Math.max(0,Math.ceil(Math.min(A.y,B.y,C.y))),y1=Math.min(h-1,Math.floor(Math.max(A.y,B.y,C.y)))
+   B.sub(A);C.sub(A)
+   const det=B.x*C.y-C.x*B.y
+   if(Math.abs(det)<1e-10)continue
+   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+    const dx=x-A.x,dy=y-A.y
+    const u=(dx*C.y-dy*C.x)/det,v=(dy*B.x-dx*B.y)/det
+    if(u< -1e-8||v< -1e-8||u+v>1.00000001)continue
+    const j=y*w+x,z=A.z+u*B.z+v*C.z
+    if(z>=depth[j])continue
+    depth[j]=z
+    data[j*4]=red;data[j*4+1]=green;data[j*4+2]=blue;data[j*4+3]=255
+   }
+  }
+ })
+ ctx.putImageData(frame,0,0)
 }

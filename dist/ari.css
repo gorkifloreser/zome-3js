@@ -1,55 +1,70 @@
-#seatLab{width:min(1230px,97vw);height:min(850px,94dvh);max-width:98vw;max-height:96dvh;padding:0;background:#fdfdfb;color:#17343e;border:0;border-radius:17px;overflow:hidden;font:16px/1.42 system-ui}
-#seatLab[open]{display:flex;flex-direction:column}
-#seatLab::backdrop{background:#0b2433bb;backdrop-filter:blur(3px)}
-#seatLab *{box-sizing:border-box}
-#seatLab button{font-size:14px;padding:9px 12px;border-radius:9px}
-#seatLab button:focus-visible,#seatLab select:focus-visible,#seatLab input:focus-visible{outline:3px solid #cb6427;outline-offset:2px}
-#seatLab .ariTop{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 22px}
+:is(#seatLab,#hubLab){width:min(1230px,97vw);height:min(850px,94dvh);max-width:98vw;max-height:96dvh;padding:0;background:#fdfdfb;color:#17343e;border:0;border-radius:17px;overflow:hidden;font:16px/1.42 system-ui}
+:is(#seatLab,#hubLab)[open]{display:flex;flex-direction:column}
+:is(#seatLab,#hubLab)::backdrop{background:#0b2433bb;backdrop-filter:blur(3px)}
+:is(#seatLab,#hubLab) *{box-sizing:border-box}
+:is(#seatLab,#hubLab) button{font-size:14px;padding:9px 12px;border-radius:9px}
+:is(#seatLab,#hubLab) button:focus-visible,:is(#seatLab,#hubLab) select:focus-visible,:is(#seatLab,#hubLab) input:focus-visible{outline:3px solid #cb6427;outline-offset:2px}
+:is(#seatLab,#hubLab) .ariTop{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 22px}
 .ariOver{color:#a5451f;font:600 13px/1.5 monospace;letter-spacing:1.6px}
-#seatLab h2{margin:1px 0 0;font-size:clamp(21px,2.3vw,30px);letter-spacing:-1px}
+:is(#seatLab,#hubLab) h2{margin:1px 0 0;font-size:clamp(21px,2.3vw,30px);letter-spacing:-1px}
 .ariLayout{display:grid;grid-template-columns:minmax(0,1fr) 355px;min-height:0;flex:1;border-top:1px solid #d4dedd}
-#ariOptions,#ariDisplay{min-height:0;min-width:0;overflow:auto;padding:18px}
-#ariOptions{display:flex;flex-direction:column;gap:13px}
-#ariOptions>*{flex-shrink:0}
-#ariDisplay{background:radial-gradient(ellipse at 45% 42%,#2c4c58,#0d2531 85%);color:#eff8f8;display:flex;flex-direction:column;gap:12px}
-#ariModes,.ariButtons,#ariMovement div,.ariZoom{display:flex;gap:6px;flex-wrap:wrap}
-#ariDisplay button{border-color:#67818a;background:#122e3c;color:#f4f9fa;flex:auto}
-#ariDisplay button.picked,#ariDisplay #ariPlay{background:#dfeeed;color:#133742;border-color:transparent}
-#ariDisplay button:hover:not(:disabled){border-color:#ffc679}
-#ariDisplay button:disabled{opacity:.55}
+:is(#ariOptions,#hubOptions),:is(#ariDisplay,#hubDisplay){min-height:0;min-width:0;overflow:auto;padding:18px}
+:is(#ariOptions,#hubOptions){display:flex;flex-direction:column;gap:13px}
+:is(#ariOptions,#hubOptions)>*{flex-shrink:0}
+:is(#ariDisplay,#hubDisplay){background:radial-gradient(ellipse at 45% 42%,#2c4c58,#0d2531 85%);color:#eff8f8;display:flex;flex-direction:column;gap:12px}
+:is(#ariModes,#hubModes),.ariButtons,:is(#ariMovement,#hubMovement) div,.ariZoom{display:flex;gap:6px;flex-wrap:wrap}
+:is(#ariDisplay,#hubDisplay) button{border-color:#67818a;background:#122e3c;color:#f4f9fa;flex:auto}
+:is(#ariDisplay,#hubDisplay) button.picked,:is(#ariDisplay,#hubDisplay) :is(#ariPlay,#hubPlay){background:#dfeeed;color:#133742;border-color:transparent}
+:is(#ariDisplay,#hubDisplay) button:hover:not(:disabled){border-color:#ffc679}
+:is(#ariDisplay,#hubDisplay) button:disabled{opacity:.55}
 .ariStage{position:relative;flex:1;min-height:200px;display:flex;flex-direction:column;gap:4px}
-#ariView{position:relative;inset:auto;display:block;flex:1;min-height:130px;width:100%;height:0;cursor:grab}
-#ariView:active{cursor:grabbing}
-#ariLegend,#ariCaption{font-size:14px;color:#d4e4e9}
-#ariLegend{display:flex;flex-wrap:wrap;gap:5px 14px;justify-content:center}
-#ariLegend>*{font-size:inherit;letter-spacing:0;font-weight:550;font-style:normal}
-#ariLegend>*:before{content:'';display:inline-block;background:#55c9bd;width:10px;height:10px;border-radius:100%;margin-right:6px}
-#ariLegend b:before{background:#f2aa5c}
-#ariLegend em:before{background:#ff8959}
+:is(#ariView,#hubView){position:relative;inset:auto;display:block;flex:1;min-height:130px;width:100%;height:0;cursor:grab}
+:is(#ariView,#hubView):active{cursor:grabbing}
+:is(#ariLegend,#hubLegend),:is(#ariCaption,#hubCaption){font-size:14px;color:#d4e4e9}
+:is(#ariLegend,#hubLegend){display:flex;flex-wrap:wrap;gap:5px 14px;justify-content:center}
+:is(#ariLegend,#hubLegend)>*{font-size:inherit;letter-spacing:0;font-weight:550;font-style:normal}
+:is(#ariLegend,#hubLegend)>*:before{content:'';display:inline-block;background:#55c9bd;width:10px;height:10px;border-radius:100%;margin-right:6px}
+:is(#ariLegend,#hubLegend) b:before{background:#f2aa5c}
+:is(#ariLegend,#hubLegend) em:before{background:#ff8959}
 .ariZoom{position:absolute;bottom:34px;right:0;flex-direction:column}
-#ariDisplay .ariZoom button{width:38px;height:38px;padding:2px;font-size:20px}
-#ariMovement{background:#0d23308a;border-radius:11px;padding:11px 15px}
-#ariMovement label{font-size:15px;font-weight:550;display:flex;justify-content:space-between;gap:6px}
-#ariMovement output{font-family:monospace;color:#ffc47d}
-#ariSlide{margin:9px 0 14px;width:100%;accent-color:#e97c44}
-#ariReadout:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;border-top:1px solid #425d68;padding-top:12px}
-#ariReadout>div{font-size:14px;flex:auto;color:#ccdde1}
-#ariReadout strong{display:block;color:#fff;font-size:21px;font-variant-numeric:tabular-nums}
-#ariOptions label{display:block;min-width:0;font-weight:600;font-size:14px}
-#ariOptions input,#ariOptions select{display:block;min-width:0;max-width:100%;width:100%;border:1px solid #bdcfcc;border-radius:8px;font:500 16px system-ui;padding:9px 10px;margin:5px 0 0;background-color:white;color:#14383f}
-#ariOptions select{padding-right:28px;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#26505c 50%),linear-gradient(135deg,#26505c 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+:is(#ariDisplay,#hubDisplay) .ariZoom button{width:38px;height:38px;padding:2px;font-size:20px}
+:is(#ariMovement,#hubMovement){background:#0d23308a;border-radius:11px;padding:11px 15px}
+:is(#ariMovement,#hubMovement) label{font-size:15px;font-weight:550;display:flex;justify-content:space-between;gap:6px}
+:is(#ariMovement,#hubMovement) output{font-family:monospace;color:#ffc47d}
+:is(#ariSlide,#hubSlide){margin:9px 0 14px;width:100%;accent-color:#e97c44}
+:is(#ariReadout,#hubReadout):not([hidden]){display:flex;flex-wrap:wrap;gap:8px;border-top:1px solid #425d68;padding-top:12px}
+:is(#ariReadout,#hubReadout)>div{font-size:14px;flex:auto;color:#ccdde1}
+:is(#ariReadout,#hubReadout) strong{display:block;color:#fff;font-size:21px;font-variant-numeric:tabular-nums}
+:is(#ariOptions,#hubOptions) label{display:block;min-width:0;font-weight:600;font-size:14px}
+:is(#ariOptions,#hubOptions) input,:is(#ariOptions,#hubOptions) select{display:block;min-width:0;max-width:100%;width:100%;border:1px solid #bdcfcc;border-radius:8px;font:500 16px system-ui;padding:9px 10px;margin:5px 0 0;background-color:white;color:#14383f}
+:is(#ariOptions,#hubOptions) select{padding-right:28px;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#26505c 50%),linear-gradient(135deg,#26505c 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat}
 .ariTwin{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-#ariResult{font-size:15px;background:#fff0e0;color:#883809;padding:12px 14px;border-radius:10px}
-#ariResult div{margin-top:4px}
-#ariOptions details{margin:0;padding-top:10px;font-size:15px}
-#ariOptions summary{cursor:pointer;font-weight:650}
-#ariOptions p{font-size:15px;margin:9px 0 4px;line-height:1.45}
-#ariOptions a{color:#18655e}
-#ariChecks{padding-left:20px}
-#ariChecks li{margin-bottom:8px}
+:is(#ariResult,#hubResult){font-size:15px;background:#fff0e0;color:#883809;padding:12px 14px;border-radius:10px}
+:is(#ariResult,#hubResult) div{margin-top:4px}
+:is(#ariOptions,#hubOptions) details{margin:0;padding-top:10px;font-size:15px}
+:is(#ariOptions,#hubOptions) summary{cursor:pointer;font-weight:650}
+:is(#ariOptions,#hubOptions) p{font-size:15px;margin:9px 0 4px;line-height:1.45}
+:is(#ariOptions,#hubOptions) a{color:#18655e}
+:is(#ariChecks,#hubChecks){padding-left:20px}
+:is(#ariChecks,#hubChecks) li{margin-bottom:8px}
 .dimWarn::marker{color:#cc5729}.dimOK::marker{color:#197362}
-#ariSave,#ariFix{color:white;background:#19675e;border:0}
+:is(#ariSave,#hubSave),:is(#ariFix,#hubFix){color:white;background:#19675e;border:0}
 .ariNote{color:#56666d}
-#ariOptions .ariButtons button{flex:auto}
-@media(max-width:900px){#seatLab{height:97dvh;width:98vw}#seatLab .ariLayout{display:block;overflow:auto}#ariOptions{overflow:visible}#ariDisplay{min-height:530px;height:73dvh;max-height:700px}#seatLab .ariTop{padding:10px 14px}#seatLab #ariModes button{padding:7px 9px}#ariDisplay{padding:12px;gap:9px}#ariReadout>div{font-size:13px}#ariReadout strong{font-size:17px}#ariMovement{padding:9px}#ariMovement button{padding:8px 7px}#ariLegend,#ariCaption{font-size:13px}#ariLegend{gap:4px 9px}#ariReadout>div{flex:1}#ariReadout{align-items:flex-end}}
-@media(max-height:650px) and (min-width:901px){#ariDisplay{padding:9px;gap:6px}.ariStage{min-height:185px}#seatLab .ariTop{padding:6px 15px}}
+:is(#ariOptions,#hubOptions) .ariButtons button{flex:auto}
+@media(max-width:900px){:is(#seatLab,#hubLab){height:97dvh;width:98vw}:is(#seatLab,#hubLab) .ariLayout{display:block;overflow:auto}:is(#ariOptions,#hubOptions){overflow:visible}:is(#ariDisplay,#hubDisplay){min-height:530px;height:73dvh;max-height:700px}:is(#seatLab,#hubLab) .ariTop{padding:10px 14px}:is(#seatLab,#hubLab) :is(#ariModes,#hubModes) button{padding:7px 9px}:is(#ariDisplay,#hubDisplay){padding:12px;gap:9px}:is(#ariReadout,#hubReadout)>div{font-size:13px}:is(#ariReadout,#hubReadout) strong{font-size:17px}:is(#ariMovement,#hubMovement){padding:9px}:is(#ariMovement,#hubMovement) button{padding:8px 7px}:is(#ariLegend,#hubLegend),:is(#ariCaption,#hubCaption){font-size:13px}:is(#ariLegend,#hubLegend){gap:4px 9px}:is(#ariReadout,#hubReadout)>div{flex:1}:is(#ariReadout,#hubReadout){align-items:flex-end}}
+@media(max-height:650px) and (min-width:901px){:is(#ariDisplay,#hubDisplay){padding:9px;gap:6px}.ariStage{min-height:185px}:is(#seatLab,#hubLab) .ariTop{padding:6px 15px}}
+
+#hubOptions table{width:100%;font-size:13px;border-collapse:collapse;text-align:right}
+#hubOptions :is(th,td){padding:5px 3px;font-variant-numeric:tabular-nums;border-bottom:1px solid #d4dedd}
+#hubOptions tr.current{background:#dbefea}
+#hubOptions td button{padding:4px 7px}
+#hubOptions .conflict{color:#a33810;font-weight:650}
+#hubOptions .hubStock{border-left:3px solid #29998b;padding-left:11px}
+#hubOptions .hubStock b{display:block}
+#hubLab [hidden]{display:none}
+#hubOpen{border-color:#65c1b7}
+@media(max-width:490px){
+ nav .tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #pull,#compass,#doorBadge{top:120px}
+}
+@media(min-width:491px) and (max-width:1280px){#pull,#doorBadge,#compass{top:111px}}
