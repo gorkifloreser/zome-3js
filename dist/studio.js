@@ -21,6 +21,11 @@ function draw(){
  }else {cam.near=.01;cam.far=150000}
  compass();cam.lookAt(target);cam.updateProjectionMatrix();cam.updateMatrixWorld()
  if(gl){gl.setSize(W,H,false);gl.render(scene,cam);return}
+ if(networkState){
+  scene.updateMatrixWorld()
+  depthRender(ctx,c,W,H,scene,cam,light,cam.position.clone().sub(target).normalize())
+  return
+ }
  c.width=W*2;c.height=H*2;ctx.scale(2,2);scene.updateMatrixWorld()
  let list=[],project=p=>{p.project(cam);return [(1+p.x)*W/2,(1-p.y)*H/2,p.z]}
  scene.traverse(o=>{if(!o.isMesh&&!o.isLineSegments)return
@@ -57,7 +62,10 @@ import {installHub} from './hub-ui.js'
 import {installSeat} from './ari-ui.js'
 import {installCam} from './cam-ui.js'
 import {defaultStock} from './cam-core.js'
-let openSeat,openHub
+import {currentNetwork,networkView} from './hub-network.js'
+import {depthRender} from './ari-view.js'
+let hubProfile={},hubPanel=0
+let openSeat,openHub,withHubs=false,networkState=null,hubFailure=''
 let stock=10*12*25.4,cell,sku='',price=null
 const colors=[0xf4ac60,0x60bcb6,0xd9744e,0xffda9c,0x93b2db,0xc896ad],names=['A','B','C','D']
 const num=id=>+$(id).value,f=(x,k=2)=>x.toFixed(k),angle=x=>f(deg(x),3)+'°',m=x=>f(x/1000,5)+' m',clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
@@ -72,7 +80,7 @@ let chosen=[0],specs=dirIds.map((_,dir)=>entrySpec(true,dir)),edit=0,reveal=fals
 let fitProfile,guard,sky=false,top=0,ring=1,cut=.625,stage=-1,partial=false,steps=[]
 let isolated=false,member=0,book,config,rev,baseTri=false,art=[],lastK=4,cacheKey='',triangleIssue=false
 const local=()=>mode!=='full'&&mode!=='tri'&&mode!=='rim'&&mode!=='doors'&&!baseTri
-const info=()=>({cam:cell?.get(),turn,windows,specs,gold,integrated,sku,price,chosen,budget,bedMM:cell?(transport.get().length-transport.get().margin)*10:1450,book,packing,kerf,trim,stock,rev,k,mode,node,config,guard,models,all,geomOK,sel,member,baseTri,doorCount:chosen.length+windows.dirs.length,types,vol,stage,section:num('section')||38,unapplied:!$('dimError').hidden})
+const info=()=>({withHubs,hubProfile,cam:cell?.get(),turn,windows,specs,gold,integrated,sku,price,chosen,budget,bedMM:cell?(transport.get().length-transport.get().margin)*10:1450,book,packing,kerf,trim,stock,rev,k,mode,node,config,guard,models,all,geomOK,sel,member,baseTri,doorCount:chosen.length+windows.dirs.length,types,vol,stage,section:num('section')||38,unapplied:!$('dimError').hidden})
 const color=i=>colors[i%colors.length]
 const pal=i=>'<i style="background:#'+color(i).toString(16)+'"></i>'+book.nodes[k].arms[i].id
 function compute(){
@@ -252,6 +260,20 @@ function render(){
  clear();let sep=num('e')/100
  $('eo').value=Math.round(sep*100)+' %'
  target=V();parts=[];art=[]
+ networkState=null;hubFailure=''
+ if(withHubs&&!starView&&!railOnly&&!axesView&&!reveal){
+  try{
+   const net=currentNetwork(book,hubProfile.gap??cell.get().gap,hubProfile)
+   networkState=networkView({book,net,k,mode,sep,member,isolated,baseTri,panel:hubPanel,mesh,spread:$('explodeAll').checked,openings:integrated,frontSlice,focus:activePlan()})
+   ;({target,span}=networkState)
+   if(mode==='doors'&&closeView&&activePlan()){
+    const p=activePlan()
+    target=p.radial.clone().multiplyScalar(p.radius).add(V(0,p.sill+p.height/2,0))
+    span=Math.max(...p.rows.map(x=>x.span+2*w),p.height+2*w)*1.2
+   }
+   draw();return
+  }catch(e){hubFailure=e.message;clear()}
+ }
  if(mode==='doors'&&railOnly&&activeRail()){
   const b=activeRail().bar
   mesh(makeMesh(b.surface.arr).translate(-b.span/2,-w/2,-t/2),colors[1],V())
@@ -394,7 +416,7 @@ function ui(){
  $('dep').value=num('depth')+' mm';$('neo').value=num('neck')+' mm'
  $('mode').textContent=n+' lados · '+(l-top)+' niveles activos'
  $('keys').innerHTML=j&&k!==0?N.arms.map((p,i)=>'<span>'+pal(i)+' · '+node.match[i].code+'</span>').join(''):baseTri?art.map((b,i)=>'<span><i style="background:#'+color(i).toString(16)+'"></i>'+b.code+'</span>').join(''):tr&&single&&models[sel].ok?parts.map((r,i)=>'<span>'+names[i]+' · '+r.name+'</span>').join(''):''
- $('tag').textContent=j?(k?'Nudo '+k+' · '+count+' extremos':'Corona completa · '+n+' extremos Z01'):baseTri?'Dos diagonales + anillo':tr&&single&&models[sel].ok?'Panel '+(sel+1)+' · '+f(parts[0].len,1)+' mm de base':'Ø '+m(D)+' × '+m(H)
+ $('tag').textContent=j?(k?'Nudo '+k+' · '+count+' extremos':'Corona completa · '+n+' extremos Z01'):baseTri?'Dos diagonales + anillo':tr&&single&&!networkState&&models[sel].ok?'Panel '+(sel+1)+' · '+f(models[sel].rails[0].len,1)+' mm de base':'Ø '+m(D)+' × '+m(H)
  fill('k',activeNodes(book).map(v=>[v.k,station(book,v.k)]),k)
  $('angles').innerHTML=baseTri?table(['Barra','Entre ejes','Exterior'],assembleBottom(book).map(([b])=>b).map(b=>[b.code,f(b.L,3),f(b.span,3)])):table(['Piezas','Ángulo 3D','Proyección'],node.seams.slice(0,k?count:1).map((s,i)=>[pal(i)+' / '+pal((i+1)%count),angle(s.real),angle(s.angle)]))
  $('memberRow').hidden=!j
@@ -444,6 +466,56 @@ function ui(){
  workshop()
  portalUI()
  transport.alert();cell?.refresh()
+ if(cell)syncSystem()
+}
+function syncSystem(){
+ document.body.classList.toggle('hubSystem',withHubs)
+ $('systemDirect').setAttribute('aria-pressed',String(!withHubs))
+ $('systemHub').setAttribute('aria-pressed',String(withHubs))
+ $('networkNote').hidden=!withHubs
+ $('hubPanelBox').hidden=!withHubs||mode!=='tri'
+ $('networkCheck').hidden=!withHubs
+ if(!withHubs)return
+ const v=networkState
+ if(!v){
+  $('hubPanelBox').hidden=true
+  $('networkNote').textContent=hubFailure||'Esta vista auxiliar pertenece a la unión directa. Vuelve a Zome para ver los núcleos.'
+  $('tag').textContent='Referencia de unión directa · '+(hubFailure||'sin núcleos')
+  return
+ }
+ const net=currentNetwork(book,hubProfile.gap??cell.get().gap,hubProfile),r=v.hub
+ $('kicker').textContent='HUB & STRUT · ESTUDIO 3D'
+ $('crown').classList.toggle('on',mode==='rim'||mode==='crown')
+ const size='Ø '+f(2*r.R,1)+' mm'
+ const caption=v.disks+' núcleos · '+v.lines+' barras'
+ $('networkNote').textContent=v.err||((v.detail||mode==='rim')?size+' · '+(r.space<=0?'Solape de '+f(-r.space,2)+' mm entre vecinos.':'Revisa los extremos en el detalle 3D.'):caption+'. Vista de volumen. '+(net.overlap?net.overlap+' barras sin espacio en la retícula íntegra. Coral indica solape.':'Falta validar los encastres y la sujeción.'))
+ $('counts').textContent=caption+' · '+book.bars.length+' familias de referencia. Sin despiece de producción.'
+ $('tag').textContent=v.err||(v.detail?(k?'Núcleo '+k:'Corona')+' · '+size+' · '+v.lines+(v.lines===1?' extremo':' extremos'):caption+(net.overlap&&!baseTri?' · coral = solape':''))
+ $('report').textContent='Muestras de las puntas. Cada alojamiento se calcula con el ángulo local de la barra.'
+ $('barlen').textContent='Eje entre vértices '+f(node.match[member].L,2)+' mm · muestra parcial'
+ $('dimline').hidden=true
+ $('stepStock').querySelector('summary output').textContent='Sin cotizar'
+ $('stepCheck').querySelector('summary output').textContent='Núcleos'
+ $('isolate').textContent=isolated?'Ver nudo':'Aislar punta'
+ if(mode==='rim')$('ringText').textContent=caption+' · '+size+'. Selecciona un nudo para ver sus ranuras.'
+ if(v.face){
+  const {face,panels}=v
+  hubPanel=panels.indexOf(face)
+  $('pull').hidden=false
+  $('panel').hidden=true
+  fill('networkPanel',panels.map((p,i)=>[i,p.label]),hubPanel)
+  $('keys').textContent=face.edges.map(x=>x.code).join(' · ')
+  const refs=face.edges.map(x=>net.all.bars.find(b=>b.code===x.code))
+  $('networkNote').textContent='Distancia entre hombros en mm. '+refs.map(b=>b.code+' '+f(b.space,2)).join(' · ')+'. '+(refs.some(b=>b.space<=0)?'Los núcleos se invaden.':'Vista de volumen. Inspecciona cada unión en Nudos.')
+  $('tag').textContent=caption+' · '+face.label
+ }
+ if(baseTri)$('angles').innerHTML=table(['Triángulo','Componentes'],[['Base','3 barras y 3 núcleos']])
+}
+function chooseSystem(on){
+ withHubs=on
+ if(stage>=0){switchTo('full');return}
+ isolated=false;starView=railOnly=axesView=reveal=false
+ update();reset()
 }
 function update(){compute();render();ui()}
 function reset(){if(mode==='doors'&&starView){inspectJamb(railOnly);return}if(cell&&mode==='doors'&&activeTab!=='Zome'&&integrated?.complete&&activePlan()){axesView=reveal=false;faceOpening();return}if(cell&&mode==='doors'&&(insideView||frontSlice||closeView||railOnly)){completeView();render();ui()}insideView=false;yaw=mode==='doors'?pi/2-.25:mode==='crown'||baseTri?0:.32;pitch=mode==='doors'?.30:mode==='rim'?1:mode==='crown'&&!top?-.65:baseTri?.12:mode==='full'?(top?.53:.16):.32;if(isolated&&local()){yaw=.08;pitch=.34}if(mode==='tri'&&single){yaw=.07;pitch=.14}zoom=1;$('view').selectedIndex=0;draw()}
@@ -814,11 +886,12 @@ installLab(info,save,transport,pricing,p=>{
 })
 function snapshot(){
  if(!$('dimError').hidden)return null
- return {hasLayout,windows:structuredClone(windows),stock,price,sku,camSettings:cell?.get(),rev,D,ratio,gold,n,m:l,cut,sky,spin:0,ring,braced,mode,k,sel,stage,partial,baseTri,single,
+ return {hasLayout,withHubs,hubProfile,hubPanel,windows:structuredClone(windows),stock,price,sku,camSettings:cell?.get(),rev,D,ratio,gold,n,m:l,cut,sky,spin:0,ring,braced,mode,k,sel,stage,partial,baseTri,single,
   section:num('section')||38,t,w,depth:config.depth,neck:config.neck,joint:config.profile,apertures:2,flarePct:num("flarePct")||32,bed:transport.get(),
   turn,chosen:[...chosen],specs:specs.map(d=>({...d})),reveal,fields:captureFields(),cost:pricing.capture()}
 }
 function restoreModel(data){
+ withHubs=data.withHubs===true;hubProfile=data.hubProfile||{};hubPanel=data.hubPanel||0
  windows=structuredClone(data.windows||windowDefaults);stock=data.stock??3048;price=data.price??null;sku=data.sku??'';cell?.restore(data.camSettings)
  windows.angle=0
  ;({D,ratio,gold,cut,sky,ring,braced,mode,k,sel,stage,partial,baseTri,single,turn,reveal}=data)
@@ -902,19 +975,42 @@ function setPreset(size,open=true){
 }
 if(typeof window!=='undefined'){
  cell=installCam(info,save,(q,phiMode,layout)=>{
+  withHubs=!!layout.withHubs
   D=q.D;ratio=q.H*(q.m-q.top)/q.m/q.D;sky=!!q.top;ring=q.top||1;cut=q.cut;gold=phiMode;braced=q.braced
   for(const [id,v] of Object.entries({n:q.n,layers:q.m-q.top,neck:q.neck,depth:q.depth,joint:q.profile,flarePct:q.flare*100}))$(id).value=v
   ;({specs,windows,chosen,turn}=structuredClone(layout))
   edit=chosen[0]??0
   hasLayout=!!(chosen.length||windows.dirs.length)
   completeView()
-  if(hasLayout)openFrameTab(chosen.length?'Puertas':'Ventanas')
+  if(hasLayout)openFrameTab(withHubs?'Zome':chosen.length?'Puertas':'Ventanas')
   else switchTo('full')
  },v=>{stock=v.stock;price=v.price;if(v.priceOnly)cell.refresh();else update()},i=>{
   $(dirIds[i]).onclick()
  })
  openSeat=installSeat(info,save)
- openHub=installHub(info,save)
+ openHub=installHub(info,save,profile=>{
+  hubProfile=profile||hubProfile;withHubs=true
+  completeView()
+  if(hasLayout&&(chosen.length||windows.dirs.length))openFrameTab('Zome')
+  else switchTo('full')
+ })
+ $('camTop').insertAdjacentHTML('beforeend','<div id="connectionBox"><div class="connectionChoice" role="group" aria-label="Sistema de unión actual"><button id="systemDirect">Colas de milano</button><button id="systemHub">Hub &amp; Strut</button></div><label id="hubPanelBox" hidden>Panel de la retícula<select id="networkPanel"></select></label><p id="networkNote" hidden></p><button class="primary" id="networkCheck" hidden>Inspeccionar núcleo y simular CNC</button></div>')
+ $('systemDirect').onclick=()=>chooseSystem(false)
+ $('systemHub').onclick=()=>chooseSystem(true)
+ $('networkPanel').onchange=()=>{hubPanel=num('networkPanel');update();reset()}
+ // The tab strip can wrap when the window is resized or fonts change.
+ const strip=document.querySelector('article nav')
+ if(strip)new ResizeObserver(()=>{
+  strip.parentElement.style.setProperty('--afterTabs',(strip.offsetTop+strip.offsetHeight+10)+'px')
+ }).observe(strip)
+ $('networkCheck').onclick=()=>openHub({round:true})
+ for(const id of ['cncOpen','makeCam','bulk','measure','auditOpen']){
+  $(id).addEventListener('click',e=>{
+   if(!withHubs)return
+   e.preventDefault();e.stopImmediatePropagation()
+   openHub({round:true,audit:id!=='bulk'&&id!=='measure'})
+  },true)
+ }
  $('skyLevel').disabled=true
  $('doorTab').onclick=()=>openFrameTab('Puertas')
  $('windowTab').onclick=()=>openFrameTab('Ventanas')
@@ -951,7 +1047,7 @@ if(typeof window!=='undefined'){
   return g
  }
  const nav=document.createElement('div');nav.className='guideNav'
- const basics=group('stepBase','1 · Forma y tamaño',['startDesign','kicker','head','vertex','panel','ringInfo','mainCounts','system','shapeTools','ratio','formula','diamRange','d','heightRange','h','dimHelp','dimError','shell','join'],true)
+ const basics=group('stepBase','1 · Forma y tamaño',['startDesign','connectionBox','kicker','head','vertex','panel','ringInfo','mainCounts','system','shapeTools','ratio','formula','diamRange','d','heightRange','h','dimHelp','dimError','shell','join'],true)
  const gaps=group('stepVanos','2 · Aberturas',['openingIntro','doorPanel'])
  const stockPane=group('stepStock','3 · Madera y costos',['woodAlert','bedAlert','dim','saw','stockPanel','stockBrief','bedOpen','buyOpen','compare','opt','fitmsg','winner','nums','woodBalance'])
  const checks=group('stepCheck','4 · Revisión y archivos',['status','camBrief','vanosFiles','makeCam','regOpen','openBitKit','auditOpen','loadOpen','nodeClearance','geomTests','cadOpen','exports','modelActions','activeModel','scrum','older'])
@@ -968,7 +1064,7 @@ if(typeof window!=='undefined'){
  // section, price and stock. Tab navigation must not overwrite a selection.
  $('section').value=defaultStock[3]
  ;({stock,price,sku}=cell.material(defaultStock[3]))
- if(!location.hash||['#zome9','#zome10','#paneles','#hub','#asiento','#muesca','#fresas','#ventanas','#francesas','#cnc','#taller','#inicio','#optimizar','#temazcal','#rumbos','#puertas'].includes(location.hash)){
+ if(!location.hash||['#zome9','#zome10','#paneles','#ensamblado','#zome-circular','#auditoria-circular','#circular','#hub','#asiento','#muesca','#fresas','#ventanas','#francesas','#cnc','#taller','#inicio','#optimizar','#temazcal','#rumbos','#puertas'].includes(location.hash)){
   for(const [id,v] of Object.entries({n:16,layers:7,depth:10,neck:13,joint:'compact'}))$(id).value=v
   setPreset(5,false);chosen=[];windows.dirs=[]
  }
@@ -976,7 +1072,9 @@ if(typeof window!=='undefined'){
 function visit(hash){
  if(!cell)return route(hash)
  for(const v of ['designer','bitsLab','camLab','seatLab','hubLab'])if($(v).open)$(v).close()
+ if(['#ensamblado','#zome-circular','#auditoria-circular','#circular','#hub','#asiento','#paneles'].includes(hash))withHubs=['#zome-circular','#auditoria-circular','#circular'].includes(hash)
  route(hash)
+ if(hash==='#circular'||hash==='#auditoria-circular')openHub({round:true,audit:hash==='#auditoria-circular'})
  if(hash==='#asiento')openSeat()
  if(hash==='#hub')openHub()
  if(hash==='#muesca'){$('makeCam').click();$('testOpen').click()}

@@ -318,7 +318,10 @@ const work=[
  [20,'Milano con asiento','Ver dos piezas en 3D con el cruce del nudo, comparar secciones, comprobar diámetros y ver el deslizamiento.','Implementado'],
  [20,'Prueba de montaje','Validar radio, entrada del cortador, testa, salida lateral, registro, nudo completo y resistencia física antes de modificar el lote.','Bloqueado'],
  [21,'Núcleo de retazos','Comparar planos de entrada, alojamiento abierto, tamaño del bloque y separación entre vecinos por nivel. Exportar el nudo de estudio.','Implementado'],
- [21,'Cierre del núcleo','Resolver levantamiento, juntas de encolado, giro entre extremos y acceso del útil. Probar armado, carga y humedad antes de usar.','Bloqueado']
+ [21,'Cierre del núcleo','Resolver levantamiento, juntas de encolado, giro entre extremos y acceso del útil. Probar armado, carga y humedad antes de usar.','Bloqueado'],
+ [22,'Hub & Strut circular','Selector de unión, zome completo, base, corona, óculo y detalle de hombros curvos.','Implementado'],
+ [22,'Barrido digital','Medir acceso, volumen de desbaste y altura inclinada por familia. Comparar mesa y cuna.','Implementado'],
+ [22,'Prueba física','Resolver solapes, bloqueo exterior, cuna, recorrido, portaherramientas y ensayos de resistencia.','Bloqueado']
 ]
 function scrum(info,save){
  $('scrum').onclick=()=>{

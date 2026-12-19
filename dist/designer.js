@@ -12,6 +12,7 @@ const fieldset=(id,name)=>'<fieldset class="aperture"><legend>'+name+' <output i
  '<div class="camFields arcFields" id="'+id+'Fields">'+select(id+'Bays','Ancho',bayOptions)+select(id+'Level','Alto en niveles','')+(id==='light'?select('sillLevel','Inicia en nivel',''):'<label class=keep><input type=checkbox id="entryBase" checked> Conservar aro del piso</label>')+'</div><p class=moduleNote id="'+id+'Width"></p></fieldset>'
 export function designer({modal,button,box,tick,info,numeric,start,stop,apply,money}){
  modal('designer','Diseña tu zome',
+ '<div class="connectionChoice" role="group" aria-label="Sistema de unión"><button id="chooseDirect">Colas de milano</button><button id="chooseHub">Hub &amp; Strut</button></div><p id="connectionNote" hidden>Núcleos circulares y barras. La vista 3D marca los solapes. El presupuesto y las alternativas del sistema directo no se aplican a esta variante.</p>'+
  '<div class="newlayout"><div><div class="camFields heroFields">'+box('baseM','Diámetro de base · m',5,3,30)+box('highM','Altura · m',2,.6,51)+'</div>'+
  '<div class="camBar optrow">'+tick('wantPhi','Proporción áurea',false)+tick('wantSky','Óculo abierto',true)+'</div>'+
  '<div class="camFields counts">'+select('baseSides','Lados · máx. 16',sides.map(k=>option(k)).join(''))+select('baseLevels','Niveles',levels.map(k=>option(k)).join(''))+'</div></div>'+
@@ -55,9 +56,20 @@ export function designer({modal,button,box,tick,info,numeric,start,stop,apply,mo
   refresh()
   requestAnimationFrame(()=>{if(dlg.open)$('baseCut').value=val('cutNumber')})
  }
+ let withHubs=false
+ function choose(value){
+  withHubs=value
+  for(const [key,on] of [['chooseDirect',!value],['chooseHub',value]])$(key).setAttribute('aria-pressed',String(on))
+  $('connectionNote').hidden=!value
+  $('recommend').hidden=value
+  out.innerHTML=''
+  stop()
+ }
+ $('chooseDirect').onclick=()=>choose(false)
+ $('chooseHub').onclick=()=>choose(true)
  function assist(){
   const s=info(),c=s.config
-  dlg.showModal();dlg.scrollTop=0
+  choose(!!s.withHubs);dlg.showModal();dlg.scrollTop=0
   load({braced:c.braced,base:s.book.dim.base,height:c.H*(c.m-c.top)/c.m,n:c.n,active:c.m-c.top,cut:c.cut,sky:!!c.top,gold:s.gold,
     turn:s.turn,chosen:s.chosen.slice(),specs:structuredClone(s.specs),windows:structuredClone(s.windows)})
  }
@@ -118,7 +130,7 @@ export function designer({modal,button,box,tick,info,numeric,start,stop,apply,mo
    $('designHint').textContent='Ø máximo '+F(c.D/1000,3)+' m · '+(p.w===defaultStock[2]&&p.t===defaultStock[3]?'2×4 · ':'')+p.w+' × '+p.t+' mm · '+money(info().price)+' por polín'
   }catch(e){$('shapeSketch').innerHTML='';$('designHint').textContent='';$('proposalAlert').textContent=e.message}
  }
- function commit(cfg,gold,layout){dlg.close();apply(cfg,gold,layout)}
+ function commit(cfg,gold,layout){dlg.close();apply(cfg,gold,{...layout,withHubs})}
  $('previewLayout').onclick=()=>{try{const {cfg,params,layout}=read();commit(cfg,params.gold,layout)}catch(e){$('proposalAlert').textContent=e.message}}
  const scroll=()=>out.scrollIntoView({block:'nearest'})
  $('recommend').onclick=()=>{

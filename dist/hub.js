@@ -1,6 +1,7 @@
 // Separate coupon for the unmodified lattice. X/Y tangent, Z out of shell.
 // Arms run from the vertex outwards. Keep the real 3D slope, design the
 // transverse edge parallel to each facet. Check roll at the opposite end.
+import {disk,rimBetween,circleLayout,diskMargin} from './round-hub.js'
 import * as T from './three.js'
 import {keyPath} from './keys.js'
 import {auditMesh} from './precision.js'
@@ -49,13 +50,13 @@ export function stockLayout(corners,w,pad=0){
 }
 // Keep stock count fixed. Allow up to 10% more length to avoid putting
 // glue lines in a socket. 1 degree grid plus facet directions, 1 mm shifts.
-function placeSeams(corners,w,pad,paths){
- const base=stockLayout(corners,w,pad)
+function placeSeams(corners,w,pad,paths,round){
+ const base=round?circleLayout(round.R,w,pad):stockLayout(corners,w,pad)
  if(base.count===1)return base
  const half=w*base.count/2
  let best=null
  for(const a of [base.a,...Array.from({length:180},(_,i)=>i*rad)]){
-  const X=corners.map(p=>dot(p,a)),Y=corners.map(p=>dot(p,a+PI/2))
+  const X=round?[-round.R,round.R]:corners.map(p=>dot(p,a)),Y=round?X:corners.map(p=>dot(p,a+PI/2))
   const L=range(X),width=range(Y),lo=max(...Y)+pad-half,hi=min(...Y)-pad+half
   if(lo>hi+epsilon||L+2*pad>(base.L+2*pad)*1.1)continue
   const offsets=paths.map(path=>{
@@ -88,19 +89,21 @@ export function hubSize(book,k,fields={}){
  check(depth,12,28,'La entrada radial en mm');check(neck,16,42,'El cuello en mm')
  check(flare,8,22,'El ángulo en grados');check(gap,0,1.5,'El juego en mm')
  check(pocket,10,min(22,t-12),'El vaciado en mm')
- const {faces,smallest}=ordered(node)
+ const orderedNode=ordered(node),{smallest}=orderedNode
+ const round=p.shape==='round'?disk(w,p,smallest):null
+ const faces=round?orderedNode.faces.filter(f=>f.arm):orderedNode.faces
  const opt={neck,depth,radius:3.6,flare:tan(flare*rad)}
- const male=keyPath(w,opt,24),female=keyPath(w,{...opt,depth:depth+gap,neck:neck+2*gap},24)
+ const male=round?.male??keyPath(w,opt,24),female=round?.female??keyPath(w,{...opt,depth:depth+gap,neck:neck+2*gap},24)
  if(min(female.minR,male.minR)<3.2-1e-8)throw Error('Radio inferior a 3.2 mm. Reduce el cuello o el ángulo.')
- const key=female.line.slice(1,-1)
+ const key=round?[]:female.line.slice(1,-1)
  // Reserves a 6 mm half-web at each radial bisector and 2 mm of
  // geometric space beside both edges of each timber at the shoulder.
- const half=max(...key.map(v=>abs(v.x-w/2)))
- const R=Math.ceil(10*max(...faces.filter(f=>f.arm).map(f=>{
+ const half=round?.female.halfWidth??max(...key.map(v=>abs(v.x-w/2)))
+ const R=round?.R??Math.ceil(10*max(...faces.filter(f=>f.arm).map(f=>{
   const a=min(f.arc,f.prev)/2
   return max((w/2+2)/tan(a),depth+gap+(half*cos(a)+6)/sin(a))
  })))/10
- const corners=faces.map(f=>xy(f,R,-R*tan(f.prev/2)))
+ const corners=round?[[R,0],[0,R],[-R,0],[0,-R]]:faces.map(f=>xy(f,R,-R*tan(f.prev/2)))
  const ports=faces.filter(f=>f.arm)
  for(const f of ports){
   const {tilt}=f.arm
@@ -109,15 +112,15 @@ export function hubSize(book,k,fields={}){
   f.Z=2*halfZ
   f.shoulder=R/cos(tilt)
   f.samples=[f.floor(R),f.floor(R-depth-gap)]
-  f.minWeb=2*((R-depth-gap)*sin(min(f.arc,f.prev)/2)-half*cos(min(f.arc,f.prev)/2))
+  f.minWeb=round?.web??2*((R-depth-gap)*sin(min(f.arc,f.prev)/2)-half*cos(min(f.arc,f.prev)/2))
  }
  const front=min(...ports.flatMap(f=>f.samples))+pocket
  for(const f of ports){f.deep=front-min(...f.samples);f.shallow=front-max(...f.samples)}
- const blank=stockLayout(corners,w)
- const stock=placeSeams(corners,w,15,ports.map(f=>contour({R,w},f,female)))
+ const blank=round?circleLayout(R,w,0):stockLayout(corners,w)
+ const stock=placeSeams(corners,w,15,ports.map(f=>contour({R,w},f,female)),round)
  const support=min(...ports.map(f=>f.shallow))
  const wall=t-pocket,web=min(...ports.map(f=>f.minWeb)),grip=(male.head-female.throat)/2
- return {k,p,node,t,w,R,faces,ports,corners,front,smallest:smallest/rad,blank,stock,wall,web,grip,support,male,female}
+ return {k,p,node,t,w,R,round,faces,ports,corners,front,smallest:smallest/rad,blank,stock,wall,web,grip,support,male,female}
 }
 export function survey(book,p){
  const cases=book.nodes.filter(n=>n.arms.length).map(n=>hubSize(book,n.k,p))
@@ -143,27 +146,29 @@ function side(out,poly){
  const c=poly.reduce((a,p)=>a.add(new T.Vector3(...p)),new T.Vector3()).multiplyScalar(1/poly.length).toArray()
  for(let i=0;i<poly.length;i++)out.push(...c,...poly[i],...poly[(i+1)%poly.length])
 }
-const contour=(r,f,key)=>key.line.slice(1,-1).map(p=>xy(f,r.R-p.y,p.x-r.w/2))
+const contour=(r,f,key)=>key.cut?key.cut.map(([x,y])=>xy(f,x,y)):key.line.slice(1,-1).map(p=>xy(f,r.R-p.y,p.x-r.w/2))
 export function hubSolids(r){
  if(r.support<.01)throw Error('Al menos una barra queda fuera del bloque. La diferencia entre fondos es excesiva. Revisa el nivel o el vaciado.')
  const {front,faces,t,w,R,corners}=r
  const floors=[],arr=[],perimeter=[],sockets=[],tails=[],outline=[]
  for(const [i,f] of faces.entries()){
-  const corner=corners[i]
-  outline.push(corner);perimeter.push({v:corner,h:front})
+  const rim=r.round?rimBetween(r.round,f,faces[(i+faces.length-1)%faces.length]):[corners[i]]
+  for(const v of rim){outline.push(v);perimeter.push({v,h:front})}
   if(!f.arm)continue
   const path=contour(r,f,r.female),bottom=p=>f.floor(dot(p,f.a))
   outline.push(...path);sockets.push(path)
-  perimeter.push(...[path[0],path.at(-1)].map(v=>({v,h:bottom(v)})))
+  const mouth=r.round?r.round.mouth.map(([x,y])=>xy(f,x,y)):[path[0],path.at(-1)]
+  perimeter.push(...mouth.map(v=>({v,h:bottom(v)})))
   const begin=arr.length/3
-  faceTri(arr,path,bottom)
+  faceTri(arr,[...path,...mouth.slice(1,-1).reverse()],bottom)
   floors.push([begin,arr.length/3])
   for(let j=0;j<path.length-1;j++){
    const a=path[j],b=path[j+1]
    side(arr,[[...a,bottom(a)],[...b,bottom(b)],[...b,front],[...a,front]])
   }
   const end=R+min(155,max(55,f.arm.L*cos(f.arm.tilt)-R))
-  const armPath=[xy(f,R,-w/2),...contour(r,f,r.male),xy(f,R,w/2),xy(f,end,w/2),xy(f,end,-w/2)].reverse()
+  const head=r.round?r.round.tip.map(([x,y])=>xy(f,x,y)):[xy(f,R,-w/2),...contour(r,f,r.male),xy(f,R,w/2)]
+  const armPath=[...head,xy(f,end,w/2),xy(f,end,-w/2)].reverse()
   const part=[]
   faceTri(part,armPath,bottom,true);faceTri(part,armPath,p=>bottom(p)+f.Z)
   for(let j=0;j<armPath.length;j++){
@@ -192,6 +197,7 @@ export function hubSolids(r){
 // Sweep the two polygonal sections at their combined breakpoints. The
 // half width is affine between them. At y=0 test only the mouth of the key.
 export function flankMargin(r){
+ if(r.round)return diskMargin(r.round)
  const side=key=>key.line.slice(1,1+(key.line.length-2)/2).map(p=>[Math.max(0,p.y),r.w/2-p.x])
  const A=side(r.male),B=side(r.female)
  function width(points,h){

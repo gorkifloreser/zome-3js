@@ -176,7 +176,7 @@ function raster(ctx,canvas,W,H,group,camera,light,view){
 
 // Socket floors, shoulders and the stock trace intersect in projection.
 // Use a per-pixel depth buffer in the software fallback, too.
-function depthRender(ctx,canvas,W,H,group,camera,light,view){
+export function depthRender(ctx,canvas,W,H,group,camera,light,view){
  const w=canvas.width=W*2,h=canvas.height=H*2
  const frame=ctx.createImageData(w,h),data=frame.data
  const depth=new Float64Array(w*h).fill(Infinity),sun=light.position.clone().normalize()

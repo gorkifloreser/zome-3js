@@ -29,3 +29,15 @@ La cavidad abre por la cara exterior. La cola se ensancha en planta, con flancos
 El ZIP contiene STL en mm en el sistema local del nudo, un resumen JSON y la comparación CSV. Solo son muestras geométricas. El grosor puede exigir dos caras o un perfilado separado. La extracción normal queda libre y la separación entre hombros es un filtro axial, sin análisis completo de colisiones. El ensayo digital no verifica herramientas, carga, encolado ni armado final. No hay código G.
 
 Ejecuta `npm run test:hub` para revisar radios, holgura, secciones, caras, salidas STL y bloqueos geométricos.
+
+## Sprint 22 · Dos sistemas de unión
+
+En la bienvenida o en **Forma y tamaño**, alterna entre **Colas de milano** y **Hub & Strut** conservando la misma retícula. Enlaces locales para abrir el [ensamble directo](http://localhost:8080/#ensamblado), los [núcleos circulares](http://localhost:8080/#zome-circular), el [detalle del nudo](http://localhost:8080/#circular) y la [simulación CNC](http://localhost:8080/#auditoria-circular).
+
+La vista completa usa envolventes de discos y barras. El coral señala falta de tramo entre hombros. El detalle muestra el alojamiento y extremos cortos con hombros cóncavos. Paneles toma tres aristas reales y sus nudos. La base y la corona u óculo se ajustan al sistema seleccionado. Las aberturas con núcleos especiales quedan como referencia. La compra y las alternativas del sistema directo están separadas.
+
+La simulación de desbaste parte del disco ya perfilado. Proyecta rayos a intervalos de 0.50 o 0.25 mm y barre la huella de la fresa plana. Compara los extremos en plano o en una cuna orientada para cada uno. La etiqueta se comprueba por espacio disponible. Faltan la trayectoria del portaherramientas, las prensas, el montaje completo, el anclaje y los ensayos. No genera código G.
+
+En el ejemplo de 5 × 2 m con óculo, 16 lados y siete niveles activos, la sección de estudio es de 90 × 39 mm. Hay 128 núcleos y 352 barras. H01 y H02 presentan solapes. El bloque N02 no cabe en 600 × 500 mm. La versión del visor puede usarse para comparar propuestas, sin autorización para fabricar.
+
+Ejecuta `npm run test:circular` para verificar las mallas, los conteos del modelo, los paneles, los cambios de proporciones y el barrido CNC.

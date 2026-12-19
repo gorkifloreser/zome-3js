@@ -10,6 +10,7 @@
     "test:aberturas": "node qa/openings.mjs",
     "test:muesca": "node qa/muesca.mjs",
     "test:asiento": "node qa/asiento.mjs",
-    "test:hub": "node qa/hub.mjs"
+    "test:hub": "node qa/hub.mjs",
+    "test:circular": "node qa/circular.mjs"
   }
 }

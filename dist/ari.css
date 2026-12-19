@@ -68,3 +68,23 @@
  #pull,#compass,#doorBadge{top:120px}
 }
 @media(min-width:491px) and (max-width:1280px){#pull,#doorBadge,#compass{top:111px}}
+.connectionChoice{display:grid;grid-template-columns:1fr 1fr;background:#e8efed;gap:4px;border-radius:12px;padding:4px;margin:10px 0}
+.connectionChoice button{min-width:0;padding:10px 5px;border:0;background:transparent;color:#405b60;font-size:14px}
+.connectionChoice button[aria-pressed=true]{background:#155e55;color:#fff;box-shadow:0 2px 5px #14403d28}
+#connectionNote,#networkNote{font-size:14px;line-height:1.45;color:#395c60;margin:8px 0 12px}
+#networkCheck{width:100%;font-size:14px;margin:0 0 12px}
+#designer [hidden],#connectionBox [hidden]{display:none!important}
+.hubSystem :is(#join,#woodBalance,#stockBrief,#fullEstimate,#buyOpen,#woodSubtotal,#numStock,#stepStock .stockScope,#nums,#status,#camBrief,#vanosFiles,#exports,#nodeClearance,#geomTests,#cadOpen,#loadOpen,#mount,#forces,#measure,#bulk,#compare,#regOpen,#bedAlert,#woodAlert,#stockflag,#fitmsg,#opt,#older,#winner,#railStl){display:none!important}
+#hubTests .ariButtons{margin:10px 0}
+#hubTests summary{color:#185d56}
+#hubProgress{color:#245f59;font-weight:600}
+#hubRun,#hubBatch{color:#fff;background:#175d56;border:0}
+#hubDisplay #hubWhole{color:#ffcb94;border-color:#d89b64}
+#hubOptions .layerBar{background:linear-gradient(90deg,#c5eae2 var(--len),transparent var(--len));padding:3px}
+#hubOptions .hubStock{font-size:14px}
+#hubStock b{font-size:16px;letter-spacing:0}
+#hubOptions .conflict b{font-size:16px;letter-spacing:0}
+article :is(#pull,#doorBadge,#compass){top:var(--afterTabs,120px)}
+#hubPanelBox:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0;font-size:14px}
+#networkPanel{max-width:60%}
+@media(max-width:1540px){nav #mode{display:none}}
