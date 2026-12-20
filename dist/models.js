@@ -33,7 +33,7 @@ export function validateModel(item){
    ![38,89,75,32,39,101].includes(x.section)||x.stock!==undefined&&!range(x.stock,300,6000)||x.price!=null&&!range(x.price,0,100000)||x.sku&&!/^(manual|562394|211898|105038|926942)$/.test(x.sku)||!range(x.t,30,105)||!range(x.w,75,105)||
    !['wide','compact','straight'].includes(x.joint)||!range(x.neck,.1,3048)||!range(x.depth,.1,3048)||
    x.flarePct!==undefined&&!range(x.flarePct,.1,200)||x.bed!==undefined&&!validBed(x.bed)||
-   !['full','crown','foot','rim','detail','tri','doors'].includes(x.mode)||x.mode==='rim'&&!x.sky||
+   !['full','crown','foot','rim','detail','tri','doors','strut'].includes(x.mode)||x.mode==='strut'&&x.withHubs!==true||x.mode==='rim'&&!x.sky||
    !int(x.k,0,x.m)||!int(x.sel,0,64)||!int(x.stage,-1,x.m)||!range(x.turn,-180,180)||
    !['braced','sky','partial','baseTri','single','reveal'].every(k=>typeof x[k]==='boolean'))return false
  if(x.apertures===2){

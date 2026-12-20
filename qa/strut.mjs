@@ -1,0 +1,101 @@
+import assert from 'node:assert/strict'
+import * as T from '../dist/three.js'
+import {pieceBook} from '../dist/precision.js'
+import {shell} from '../dist/layout-config.js'
+import {hubAt} from '../dist/strut.js'
+import {currentNetwork,localHub,networkView} from '../dist/hub-network.js'
+import {assembledHub} from '../dist/hub-ui.js'
+import {barFiles} from '../dist/bar-ui.js'
+import {barAudit} from '../dist/hub-sim.js'
+import {defaults} from '../dist/cam-core.js'
+const make=options=>pieceBook(shell({base:5000,height:2000,sky:true,w:90,t:39,...options}).cfg)
+const b=make(),net=currentNetwork(b,.15)
+const {n,w,t}=b.cfg, files=barFiles(b,net),scene=JSON.parse(files['zome.gltf'])
+const {max,min,sin,cos,abs}=Math
+assert.equal(scene.nodes.length,480)
+assert.equal(scene.meshes.length,30)
+assert.equal(scene.buffers[0].byteLength,files['mallas.bin'].length)
+assert.equal(files['barras.csv'].split('\r\n').length,353)
+assert.equal(files['discos.csv'].split('\r\n').length,129)
+assert.equal(net.links.byPort.size,704)
+const saved=new Map(scene.nodes.map(o=>[o.name,o]))
+assert.equal(saved.size,480)
+let error=0,ports=0,clearance=Infinity
+// Independently map both ridges of every machined end from the exported
+// assembly matrix back to its socket. No reliance on the screen axes.
+for(const {bar,ends,edge} of net.links.byId.values()){
+ const {matrix,mesh}=saved.get(edge.id)
+ assert.equal(scene.meshes[mesh].name,bar.code)
+ const world=new T.Matrix4().fromArray(matrix)
+ for(const i of [12,13,14])world.elements[i]*=1000
+ assert(abs(world.determinant()-1)<1e-8)
+ for(const [j,e] of ends.entries()){
+  const cut=j?bar.finish:bar.start
+  const f=e.r.ports.find(x=>x.arm.id===e.port)
+  const h=hubAt(e.r,n,e.sector).invert().multiply(world)
+  for(const [i,line] of cut.sections.entries())for(const q of line){
+   const [x,y]=cut.outline[i]
+   const p=new T.Vector3((j?bar.L-q.x:q.x)-bar.start.minX,(j?-q.y:q.y)+w/2,q.z+t/2)
+   assert(p.x>=-1e-7&&p.x<=bar.span+1e-7&&p.y>=-1e-7&&p.y<=w+1e-7&&p.z>=-1e-7&&p.z<=t+1e-7)
+   const z=f.floor(x,y)+p.z/(cos(f.arm.tilt)*cos(f.arm.roll))
+   const ideal=new T.Vector3(x*cos(f.dir)-y*sin(f.dir),x*sin(f.dir)+y*cos(f.dir),z)
+   error=max(error,p.applyMatrix4(h).distanceTo(ideal))
+  }
+  ports++
+ }
+}
+assert(error<1e-6,'Error de coincidencia '+error)
+assert.equal(ports,704)
+for(const r of net.all.cases){
+ const {tails}=assembledHub(r,net.links,n)
+ const proj=(arr,angle)=>{
+  let lo=Infinity,hi=-Infinity
+  for(let i=0;i<arr.length;i+=3){
+   const coord=arr[i+1]*cos(angle)-arr[i]*sin(angle)
+   lo=min(lo,coord);hi=max(hi,coord)
+  }
+  return [lo,hi]
+ }
+ // Check projected separation for every pair of solids incident to each node.
+ for(const [i,u] of tails.entries())for(const v of tails.slice(i+1)){
+  const angle=(u.f.dir+v.f.dir)/2+(v.f.dir<u.f.dir?Math.PI:0)
+  clearance=min(clearance,proj(v.arr,angle)[0]-proj(u.arr,angle)[1])
+ }
+}
+assert(clearance>=1-1e-6)
+const bars=barAudit(b,net.all,defaults)
+for(const row of bars)assert(abs(row.span-net.parts.get(row.code).span)<1e-7)
+for(const [w,t] of [[75,75],[89,38],[90,39],[100,50],[105,30]]){
+ const book=make({w,t}),network=currentNetwork(book,.15)
+ for(const r of network.all.cases){
+  assert.equal(r.R*2,w)
+  assert.equal(r.t,t)
+  assert.equal(r.stock.count,1)
+  assert.equal(r.stock.width,w)
+  if(r.reason||r.support<.01)continue
+  const {arr}=localHub(network,r)
+  let lo=Infinity,hi=-Infinity,rad=0
+  for(let i=0;i<arr.length;i+=3){
+   rad=max(rad,Math.hypot(arr[i],arr[i+1]))
+   lo=min(lo,arr[i+2]);hi=max(hi,arr[i+2])
+  }
+  assert(abs(hi-lo-t)<1e-7&&abs(2*rad-w)<1e-7)
+ }
+}
+for(const [family,entries] of net.links.byCode){
+ for(const focus of ['both','E1','E2']){
+  const v=networkView({book:b,net,k:4,mode:'strut',sep:.85,barView:{family,copy:15,hubs:true,focus},mesh:g=>new T.Mesh(g)})
+  assert.equal(v.selected,entries[15])
+  assert.equal(v.disks,2);assert.equal(v.lines,1)
+  assert(v.target.toArray().every(Number.isFinite)&&v.span>0)
+  assert(v.selected.bar.web>0&&v.selected.bar.ok)
+ }
+}
+const closed=make({sky:false}),attempt=currentNetwork(closed,.15)
+assert.equal(attempt.all.cases[0].R,45)
+assert.equal(attempt.overlap,16)
+const refused=barFiles(closed,attempt)
+assert('parcial.gltf' in refused&&!('zome.gltf' in refused))
+assert(!('STL_mm/Z01.stl' in refused)&&!('STL_mm/Disco-N00.stl' in refused))
+assert.equal(JSON.parse(refused['estudio.json']).omitidas.length,17)
+console.log({ports,error,clearance,parts:scene.nodes.length,unique:scene.meshes.length})

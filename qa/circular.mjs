@@ -11,28 +11,32 @@ const build=opts=>pieceBook(shell({w:90,t:39,base:5000,height:2000,sky:true,...o
 const b=build({}),net=currentNetwork(b,.15)
 const cam={...defaults,both:true,tableX:600,tableY:500,stroke:100}
 assert.equal(net.count,128)
-assert.equal(net.overlap,32)
-assert.deepEqual(net.all.bars.filter(x=>x.space<0).map(b=>b.code),['H01','H02'])
+assert.equal(net.overlap,0)
+assert.deepEqual(net.all.bars.filter(x=>x.space<0).map(b=>b.code),[])
 const r=net.all.cases[3], q=review(r,cam)
-assert.equal(2*r.R,219.4)
-assert.equal(q.length,250)
-assert.equal(q.width,270)
+assert.equal(2*r.R,90)
+assert.equal(q.length,120)
+assert.equal(q.width,90)
 assert.equal(q.clearance,-.25)
 assert.equal(q.bonds.length,0)
 assert.equal(r.ports.length,6)
-assert(Math.abs(r.round.sag-9.65)<.01)
-assert.deepEqual(net.all.cases.filter(x=>!review(x,cam).fits).map(x=>x.k),[2])
-assert.equal(currentNetwork(b,.15,{neck:30}).all.cases[3].p.neck,30)
-assert.equal(currentNetwork(b,.15).all.cases[3].p.neck,32)
+assert(Math.abs(r.round.sag-2.496)<.01)
+assert.deepEqual(net.all.cases.filter(x=>!review(x,cam).fits).map(x=>x.k),[])
+assert.throws(()=>currentNetwork(b,.15,{neck:30}),/no cabe/)
+assert.equal(currentNetwork(b,.15,{neck:13}).all.cases[3].p.neck,13)
+assert.equal(currentNetwork(b,.15).all.cases[3].p.neck,12)
 const view=(book,mode,k,extra={})=>{
  const scene=new T.Scene()
  const mesh=(g,col)=>{const o=new T.Mesh(g,new T.MeshStandardMaterial({color:col}));scene.add(o);return o}
  const v=networkView({book,net:currentNetwork(book,.15),mode,k,mesh,sep:.55,member:0,spread:true,...extra})
  assert(v.target.toArray().every(Number.isFinite)&&Number.isFinite(v.span)&&v.span>0)
- assert.equal(v.err,'')
- assert.equal(scene.children.length,v.disks+v.lines)
+ if(v.blocked)assert(v.err)
+ else assert.equal(v.err,'')
+ assert.equal(scene.children.length,v.disks+v.lines+v.blocked)
  assert(scene.children.every(o=>o.matrixWorld.elements.every(Number.isFinite)))
- return [v.disks,v.lines]
+ if(mode==='full')assert.equal(v.blocked,currentNetwork(book,.15).overlap)
+ if(mode==='crown'){assert.equal(v.blocked,16);assert.equal(v.lines,0)}
+ return [v.disks,v.lines+v.blocked]
 }
 assert.deepEqual(view(b,'full',4),[128,352])
 assert.deepEqual(view(b,'detail',4),[1,6])
@@ -63,8 +67,8 @@ for(const gap of [0,.15,.45]){
  }
 }
 const bars=barAudit(b,net.all,cam)
-assert.equal(bars.filter(b=>b.usable).length,20)
-assert.equal(bars.filter(b=>b.z>cam.stroke).length,9)
+assert.equal(bars.filter(b=>b.usable).length,22)
+assert.equal(bars.filter(b=>b.z>cam.stroke).length,14)
 const results=net.all.cases.map(h=>hubAudit(h,cam,.5))
 const tips=results.flatMap(x=>x.arms)
 assert.equal(results.filter(x=>x.pocket?.access).length,8)

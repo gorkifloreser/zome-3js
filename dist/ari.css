@@ -88,3 +88,26 @@ article :is(#pull,#doorBadge,#compass){top:var(--afterTabs,120px)}
 #hubPanelBox:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0;font-size:14px}
 #networkPanel{max-width:60%}
 @media(max-width:1540px){nav #mode{display:none}}
+#strut[hidden],#pull label[hidden]{display:none!important}
+#barBox{margin:0 0 12px;min-width:0}
+#barBox button{font-size:14px;min-width:0;width:100%}
+#barBox details{padding:10px 0 0;margin:6px 0 0;font-size:14px}
+#barBox summary{color:#255559;font-weight:700;cursor:pointer}
+#barControl{border-top:1px solid #cfdddb;padding-top:10px}
+#barControl .barRow{display:grid;grid-template-columns:minmax(0,1fr) 85px;gap:10px}
+#barControl .barRow label{display:grid;gap:6px;min-width:0;font-size:14px}
+#barControl select{width:100%;max-width:100%;margin:0}
+#barControl #barFocus{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:6px;margin:12px 0}
+#barFocus button[aria-pressed=true]{background:#175e56;color:#fff;border-color:#164b50}
+#barControl .barPair{display:flex;gap:8px;align-items:center;font-size:15px;cursor:pointer}
+#barEnds{margin:10px 0 12px;background:#eef6f4;padding:12px;border-radius:12px;overflow-x:auto;font-size:14px;line-height:1.5;color:#20484a}
+#barEnds strong{font-size:16px}
+#barEnds table{width:100%;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums;margin-top:8px}
+#barEnds :is(td,th){padding:5px 4px}
+#barEnds p,#barBox details p{font-size:13px;margin:8px 0 0}
+#barSaved:empty{display:none}
+#barZip{margin-top:10px}
+.hubSystem #dimline{left:50%;transform:translateX(-50%);max-width:94%;text-align:center;top:var(--afterTabs,120px);font-size:clamp(12px,1.1vw,16px);white-space:normal}
+.hubSystem #pull:not([hidden]) + #dimline{top:calc(var(--afterTabs,120px) + 122px)}
+.hubSystem #keys{white-space:pre-wrap}
+

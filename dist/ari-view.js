@@ -65,10 +65,10 @@ export function seatView(canvas){
     core.geometry.setAttribute('color',new T.BufferAttribute(shades,3))
     core.material.vertexColors=true
     if(mode!=='hubCore')for(const {arr,f} of state.hub.tails){
-     // Lift entirely out of the common face before spreading the stubs.
+     // Lift entirely out of the common face before spreading the bars.
      const d=Math.max(0,sep-30)*1.35
      const m=solid(arr,amber,Math.min(1,sep/30)*(r.p.pocket+3))
-     m.position.x=d*Math.cos(f.a);m.position.y=d*Math.sin(f.a)
+     m.position.x=d*Math.cos(f.dir??f.a);m.position.y=d*Math.sin(f.dir??f.a)
     }
    }
    draw();return

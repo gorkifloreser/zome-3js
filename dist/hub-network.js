@@ -2,7 +2,8 @@ import * as T from './three.js'
 import {makeMesh} from './precision.js'
 import {hubSolids,survey} from './hub.js'
 const V=(...a)=>new T.Vector3(...a)
-const turn=(n,i)=>new T.Matrix4().makeRotationY(2*Math.PI*i/n)
+import {partsFor,connections,hubAt} from './strut.js'
+import {vertexId} from './precision.js'
 const teal=0x43c0b1,red=0xff6545
 const memory=new WeakMap()
 export function currentNetwork(book,gap,profile={}){
@@ -10,8 +11,9 @@ export function currentNetwork(book,gap,profile={}){
  const memo=memory.get(book)
  if(memo?.key===key)return memo
  const all=survey(book,{...profile,shape:'round',gap})
- const noRoom=all.bars.filter(b=>b.space<=0)
- const result={all,gap,key,detail:new Map(),overlap:noRoom.reduce((s,b)=>s+b.qty,0),count:all.cases.reduce((s,r)=>s+(r.k?book.cfg.n:1),0)}
+ const parts=partsFor(book,all),links=connections(book,parts)
+ const noRoom=[...parts.values()].filter(b=>!b.ok)
+ const result={all,gap,key,parts,links,detail:new Map(),buffers:new Map(),overlap:noRoom.reduce((s,b)=>s+b.qty,0),count:all.cases.reduce((s,r)=>s+(r.k?book.cfg.n:1),0)}
  memory.set(book,result);return result
 }
 // A panel uses three existing edges and three existing nodes. Select a
@@ -42,24 +44,38 @@ export function triangles(book){
  }
  return faces
 }
-function geometry(r){
- const g=new T.CylinderGeometry(r.R,r.R,r.t,40)
- g.rotateX(Math.PI/2);g.translate(0,0,r.front-r.t/2)
+const palette=[0xf4ac60,0x60bcb6,0xd9744e,0xffda9c,0x93b2db,0xc896ad]
+const move=v=>new T.Matrix4().makeTranslation(v.x,v.y,v.z)
+const mid=x=>Math.max(0,x-.3)*115
+export function localHub(net,r){
+ if(!net.detail.has(r.k))net.detail.set(r.k,hubSolids(r))
+ return net.detail.get(r.k)
+}
+function geometry(net,key,create){
+ if(!net.buffers.has(key)){
+  const g=create()
+  g.computeBoundingBox()
+  net.buffers.set(key,g)
+ }
+ return net.buffers.get(key)
+}
+export function coreBuffer(h){
+ const g=makeMesh(h.arr),shades=new Float32Array(h.arr.length).fill(1)
+ for(const [a,b] of h.floors)shades.fill(.30,a*3,b*3)
+ g.setAttribute('color',new T.BufferAttribute(shades,3))
  return g
 }
-// Exteriors at true size for the large view. The short end samples in
-// the node inspector are a separate mesh. No stretching or shrinking of
-// the discs when the chosen geometry creates a collision.
-export function networkView({book,net,k,mode,sep,member,isolated,spread,mesh,baseTri,panel=0,openings,focus,frontSlice}){
- const {cfg}=book,{n,t,w,m,top}=cfg
- const {all}=net,hub=all.cases.find(r=>r.k===k)
+export function networkView({book,net,k,mode,sep=0,member=0,isolated,spread,mesh,baseTri,panel=0,openings,focus,frontSlice,barView={}}){
+ const {cfg}=book,{n,t,w,top}=cfg,{all,links}=net
+ const hub=all.cases.find(r=>r.k===k)
  const box=new T.Box3(),origin=V()
  const panels=mode==='tri'||baseTri?triangles(book):[]
  const face=baseTri?panels.find(t=>t.label.startsWith('BASE')):panels[panel]||panels[0]
  if((baseTri||mode==='tri')&&!face)throw Error('No hay triángulos cerrados en esta retícula.')
- let disks=0,lines=0,err=''
+ let disks=0,lines=0,blocked=0,err='',selected=null,labels=[]
  const put=(g,col,matrix)=>{
   const o=mesh(g,col,V(),false)
+  if(g.attributes.color)o.material.vertexColors=true
   if(matrix)o.applyMatrix4(matrix)
   if(face)o.applyMatrix4(face.view)
   o.updateMatrixWorld()
@@ -67,80 +83,114 @@ export function networkView({book,net,k,mode,sep,member,isolated,spread,mesh,bas
   box.union(g.boundingBox.clone().applyMatrix4(o.matrixWorld))
   return o
  }
+ function core(r,mat){
+  let g,col=teal
+  try{g=geometry(net,'hub'+r.k,()=>coreBuffer(localHub(net,r)))}
+  catch(e){
+   // A blank is marked as blocked, never exported as a slotted part.
+   err||=e.message
+   g=geometry(net,'blank'+r.k,()=>new T.CylinderGeometry(r.R,r.R,r.t,64).rotateX(Math.PI/2).translate(0,0,r.front-r.t/2))
+   col=red
+  }
+  put(g,col,mat);disks++
+ }
+ function beam(entry,mat,col){
+  const {bar}=entry
+  if(!bar.ok)return
+  const g=geometry(net,bar.code,()=>makeMesh(bar.surface.arr))
+  put(g,col,mat);lines++
+ }
+ function guide(entry,mat){
+  const {edge,bar}=entry
+  // A thin line is the nominal axis, not a made-up negative-length solid.
+  const a=edge.a.clone().applyMatrix4(mat),b=edge.p.clone().applyMatrix4(mat)
+  const d=b.clone().sub(a)
+  const rot=new T.Quaternion().setFromUnitVectors(V(0,1,0),d.clone().normalize())
+  put(new T.CylinderGeometry(2,2,d.length(),6),red,new T.Matrix4().compose(a.lerp(b,.5),rot,V(1,1,1)))
+  blocked++;err||=bar.code+' · '+bar.error
+ }
  const detail=['foot','detail','crown'].includes(mode)&&!baseTri
- if(detail){
-  try{
-   if(!net.detail.has(k))net.detail.set(k,hubSolids(hub))
-   const h=net.detail.get(k)
-   if(!isolated){
-    const core=put(makeMesh(h.arr),teal)
-    const shades=new Float32Array(h.arr.length).fill(1)
-    for(const [a,b] of h.floors)shades.fill(.31,a*3,b*3)
-    core.geometry.setAttribute('color',new T.BufferAttribute(shades,3));core.material.vertexColors=true
-    disks++
+ const solo=mode==='strut'||detail&&isolated
+ if(detail)selected=links.at(k,hub.node.arms[member]||hub.node.arms[0])
+ if(mode==='strut'){
+  const copies=links.byCode.get(barView.family)||[...links.byCode.values()].find(v=>v[0].bar.ok)||[...links.byCode.values()][0]
+  selected=copies[barView.copy]||copies[0]
+ }
+ if(solo){
+  const {bar,ends,matrix}=selected
+  if(bar.ok){
+   beam(selected,null,0xf2ac5c)
+   const up=matrix.clone().invert()
+   if(barView.hubs)for(const [i,e] of ends.entries()){
+    const m=up.clone().multiply(hubAt(e.r,n,e.sector))
+    const axis=V(0,0,-1).transformDirection(m)
+    const shift=axis.multiplyScalar(Math.min(1,sep/.35)*(t+4))
+    shift.x+=(i?1:-1)*mid(sep)
+    core(e.r,move(shift).multiply(m))
    }
-   for(const {arr,f} of h.tails){
-    const i=hub.node.arms.findIndex(a=>a.id===f.arm.id)
-    if(isolated&&member!==i)continue
-    const move=isolated||!spread&&i!==member?0:sep
-    const d=Math.max(0,move-.3)*130
-    put(makeMesh(arr),[0xf4ac60,0x60bcb6,0xd9744e,0xffda9c,0x93b2db,0xc896ad][i%6],
-     new T.Matrix4().makeTranslation(d*Math.cos(f.a),d*Math.sin(f.a),Math.min(1,move/.3)*(hub.p.pocket+3)))
-    lines++
-   }
-  }catch(e){put(geometry(hub),red);err=e.message}
+   labels=[V(0,w/2,t),V(bar.span,w/2,t)]
+  }else{
+   const mat=new T.Matrix4().makeBasis(bar.a.e,bar.a.B,bar.a.Z).setPosition(bar.left.node.O)
+   const inv=turnForEdge(mat,selected.edge.i,n).invert()
+   guide(selected,inv)
+   for(const e of ends)core(e.r,inv.clone().multiply(hubAt(e.r,n,e.sector)))
+  }
+ }else if(detail){
+  core(hub,null)
+  const inv=hubAt(hub,n).invert()
+  for(const [i,arm] of hub.node.arms.entries()){
+   const entry=links.at(k,arm)
+   if(!entry.bar.ok){guide(entry,inv);continue}
+   const s=spread||i===member?sep:0
+   const push=V(arm.u.x*mid(s),arm.u.y*mid(s),Math.min(1,s/.3)*(hub.p.pocket+5))
+   beam(entry,move(push).multiply(inv).multiply(entry.matrix),palette[i%6])
+  }
  }else{
-  const index=new Map(all.cases.map(r=>[r.k,r]))
-  const sector=new Map(book.placements.map(p=>[p.id,p]))
-  const families=new Map(all.bars.map((b,i)=>[b.code,{...b,src:book.bars[i]}]))
-  const look=mode==='rim'?top:null
   const live=mode==='doors'&&!!openings?.complete&&openings.plans.length>0
   const shown=new Set(),unknown=new Map()
   const edges=face?face.edges:live?openings.all:book.placements
-  for(const edge of edges){
+  for(const [i,edge] of edges.entries()){
    if(live&&!edge.matrix)continue
-   const {a,p}=edge
-   const line=sector.get(edge.id),b=families.get(line?.code)
-   if(look!==null&&(!b||b.k!==look||b.j!==look))continue
+   const {a,p}=edge,entry=links.byId.get(edge.id),b=entry?.bar
+   if(mode==='rim'&&(!b||b.k!==top||b.j!==top))continue
    if(live&&focus&&frontSlice&&Math.max(a.dot(focus.radial),p.dot(focus.radial))<=0)continue
    shown.add(edge.from);shown.add(edge.to)
-   const d=p.clone().sub(a),len=d.length(),x=d.normalize()
-   let z,sa=0,sb=0,col=edge.owners?0xb6db88:0xeeb871
-   if(b&&!edge.owners){
-    const u=index.get(b.k),v=index.get(b.j)
-    z=b.src.a.Z.clone().applyMatrix4(turn(n,line.i))
-    // Schematic shoulders stop just inside the socket. The tenon is
-    // inspected in the true local detail, never used to issue a cut.
-    sa=u.R/Math.cos(b.src.a.tilt)-u.p.depth/2
-    sb=v.R/Math.cos(b.src.b.tilt)-v.p.depth/2
-    col=b.code==='BASE'?0xaf6b3c:b.code.startsWith('H')?0xe5954d:b.code.endsWith('D')?0xe2a261:0xffc579
-    if(b.space<=0){sa=sb=0;col=red}
+   if(entry&&!edge.owners){
+    if(!b.ok){guide(entry,new T.Matrix4());continue}
+    const mat=entry.matrix.clone()
+    if(face&&(spread||member===i)){
+     const push=a.clone().lerp(p,.5).sub(face.center).normalize().multiplyScalar(sep*b.L*.19)
+     mat.premultiply(move(push))
+    }
+    beam(entry,mat,b.code==='BASE'?0xaf6b3c:b.code.startsWith('H')?0xe5954d:b.code.endsWith('D')?0xe2a261:0xffc579)
    }else{
-    z=V(0,1,0)
-    if(Math.abs(z.dot(x))>.99)z=V(0,0,1)
+    // Non-standard aperture members stay explicit studies, never regular stock.
     unknown.set(edge.from,a);unknown.set(edge.to,p)
-   }
-   const y=z.clone().cross(x).normalize()
-   z=x.clone().cross(y).normalize()
-   const mid=a.clone().lerp(p,.5).addScaledVector(x,(sa-sb)/2)
-   if(face&&(spread||member===edges.indexOf(edge)))mid.addScaledVector(mid.clone().sub(face.center).normalize(),sep*len*.24)
-   put(new T.BoxGeometry(Math.max(1,len-sa-sb),w,t),col,new T.Matrix4().makeBasis(x,y,z).setPosition(mid))
-   lines++
-  }
-  for(const r of all.cases){
-   const g=geometry(r),f=r.node
-   const mat=new T.Matrix4().makeBasis(f.X,f.Y,f.N).setPosition(f.O)
-   for(let i=0;i<(r.k?n:1);i++){
-    const id=r.k?'N'+String(r.k).padStart(2,'0')+'-'+String(i+1).padStart(2,'0'):'CIMA'
-    if(!shown.has(id))continue
-    unknown.delete(id)
-    put(g,r.space<=0?red:teal,turn(n,i).multiply(mat));disks++
+    const x=p.clone().sub(a).normalize(),normal=Math.abs(x.y)>.99?V(0,0,1):V(0,1,0)
+    const y=normal.cross(x).normalize(),z=x.clone().cross(y)
+    put(new T.BoxGeometry(a.distanceTo(p),w,t),0xb6db88,new T.Matrix4().makeBasis(x,y,z).setPosition(a.clone().lerp(p,.5)))
+    lines++
    }
   }
-  for(const pos of unknown.values())put(new T.SphereGeometry(w*.58,10,8),0xf3d643,new T.Matrix4().setPosition(pos))
+  for(const r of all.cases)for(let i=0;i<(r.k?n:1);i++){
+   const id=vertexId(r.k,i,n)
+   if(shown.has(id)){unknown.delete(id);core(r,hubAt(r,n,i))}
+  }
+  for(const pos of unknown.values())put(new T.SphereGeometry(w*.58,10,8),0xf3d643,move(pos))
   if(live)err='Vanos de referencia · núcleos especiales sin resolver'
  }
  if(box.isEmpty())throw Error('Faltan barras en este nivel.')
- const span=Math.max(...box.getSize(origin).toArray())*(detail?1.04:1)
- return {target:box.getCenter(origin),span,lines,disks,hub,detail,err,face,panels}
+ let span=Math.max(...box.getSize(origin).toArray())*(detail&&!solo?1.03:1)
+ let target=box.getCenter(origin)
+ if(solo&&selected.bar.ok&&['E1','E2'].includes(barView.focus)){
+  const i=Number(barView.focus==='E2'),e=i?selected.bar.finish:selected.bar.start
+  const length=Math.min(selected.bar.span,e.maxX-e.minX)
+  target=V(i?selected.bar.span-length*.35:length*.35,w/2,t/2)
+  span=Math.max(w*1.45,length*1.5)
+  if(barView.hubs)span+=mid(sep)
+ }
+ return {target,span,lines,disks,hub,detail,err,face,panels,selected,solo,labels,blocked}
+}
+function turnForEdge(mat,i,n){
+ return new T.Matrix4().makeRotationY(2*Math.PI*i/n).multiply(mat)
 }

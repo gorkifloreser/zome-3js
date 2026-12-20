@@ -23,31 +23,70 @@ function profile(R,w,p,offset){
  const cut=[...edge.map(([x,y])=>[x,-y]),...edge.reverse()]
  return {a,half,cut,flank:[cut[blend.length-1],cut[blend.length]],throat:2*(cy-r),head:2*(ey+r),minR:r,halfWidth:max(R*sin(a),ey+r)}
 }
-export function disk(w,p,gapAngle){
- // 2 mm beyond either edge of the timber, 6 mm each side of each
- // radial bisector. Grow the radius if fillets or web need more room.
- const beta=min(PI,gapAngle)/2
- let R=ceil(10*(w/2+2)/sin(beta))/10
- let male,female,web
- for(let i=0;i<1000;i++){
-  male=profile(R,w,p,0);female=profile(R,w,p,p.gap)
-  if(male&&female){
-   web=2*((R-p.depth-p.gap)*sin(beta)-female.halfWidth*cos(beta))
-   if(web>=12-1e-7)break
-   R=ceil(10*(R+(12-web)/(2*sin(beta))))/10
-  }else R=Math.round((R+1)*10)/10
+// Compact variant. No glued strips. The section determines both dimensions.
+// Preserve the projected axes. Move only the ports along the circumference.
+// Each socket is separated from the adjacent bisector by at least 6.1 mm,
+// including its rounded corners. This is a geometry bound, not a load rating.
+export function disk(w,p,ports){
+ const R=w/2,male=profile(R,w,p,0),female=profile(R,w,p,p.gap)
+ if(!male||!female)throw Error('El perfil no cabe en el disco de un solo polín. Reduce el cuello o revisa la entrada.')
+ const beta=max(...female.cut.map(([x,y])=>Math.atan2(abs(y),x)+asin(min(1,6.1/hypot(x,y)))))
+ const half=female.a+min(2.8/R,(beta-female.a)*.55)
+ male.half=female.half=half
+ const delta=2*beta,n=ports.length,invalid=delta*n>tau+1e-8
+ const gaps=ports.map((e,i)=>(ports[(i+1)%n].a-e.a+tau)%tau)
+ const deficit=gaps.map(g=>delta-g)
+ function bound(i,step){
+  let sum=0,peak=0
+  for(let j=0;j<n-1;j++){sum+=deficit[(i+step*j+n)%n];peak=max(peak,sum)}
+  return peak
  }
- if(!male||!female||!(web>=12-1e-7))throw Error('La cola y sus radios no caben en el disco. Aumenta la entrada o reduce el cuello.')
- // Use shared vertices along both mating curves, including the portion
- // between the male/female tangencies. No flat shoulder hidden in the disk.
- const {a,half}=female
+ // Forward and backward feasible displacements. Their midpoint centres
+ // each run of crowded sockets rather than accumulating twist around a ring.
+ for(const [i,f] of ports.entries()){
+  f.dir=f.a
+  f.delta=invalid?0:(bound(i-1,-1)-bound(i,1))/2
+  f.a+=f.delta
+ }
+ let web=Infinity,reason=invalid?'Se requieren '+(delta*n*180/PI).toFixed(1)+'° para '+n+' alojamientos con tabiques de 12 mm. Solo hay 360°. Prueba un óculo o una muesca menor.':''
+ for(const [i,f] of ports.entries()){
+  const h=ports[(i+1)%n],sector=gaps[i]+h.delta-f.delta
+  f.arc=sector;h.prev=sector
+  f.clearance=2*min(...female.cut.map(([x,y])=>x*sin(min(PI,sector)/2)-abs(y)*cos(min(PI,sector)/2)))
+  web=min(web,f.clearance)
+ }
+ const a=female.a
  const outer=arc(R,a,half,3)
  const transition=p.gap>1e-7?arc(R,male.a,a).slice(1):[]
  const shoulder=[...transition,...outer.slice(1)]
  const tip=[...flip(shoulder),...male.cut,...shoulder]
  const mouth=[...flip(transition),...arc(R,-male.a,male.a,5),...transition]
- const sag=R-sqrt(R*R-w*w/4)
- return {R,male,female,web,sag,outer,tip,mouth}
+ const sag=R*(1-cos(half))
+ // Two adjacent struts stay on opposite sides of a common vertical
+ // separating plane. These planes are parallel to the original angular
+ // bisectors but can shift transversely to accommodate off-centre tenons.
+ for(const f of ports){
+  const c=cos(f.delta),s=sin(f.delta)
+  f.tip=tip.map(([x,y])=>[x*c-y*s,x*s+y*c])
+  if(f.tip.some(([x,y])=>x<=0||abs(y)>=f.arm.extent-1e-6))reason||='La cola se sale del polín con el giro requerido.'
+ }
+ for(const [i,f] of ports.entries()){
+  const h=ports[(i+1)%n],b=gaps[i]/2
+  const aMax=max(...f.tip.map(([x,y])=>-x*sin(b)+y*cos(b)))
+  const bMin=min(...h.tip.map(([x,y])=>x*sin(b)+y*cos(b)))
+  const pad=.5
+  if(bMin-aMax<2*pad-1e-6)reason||='Los hombros de dos barras se invaden.'
+  const shift=max(aMax+pad,min(0,bMin-pad))
+  const run=(e,d,point)=>{
+   const [x,y]=point
+   // Leave the shoulder along the exterior tangent half-plane.
+   return max(R+18,(e*cos(b)-d+pad)/sin(b),x-y*(e-y)/max(1,x)+1)
+  }
+  f.plus=run(f.arm.extent,shift,f.tip.at(-1))
+  h.minus=run(h.arm.extent,-shift,[h.tip[0][0],-h.tip[0][1]])
+ }
+ return {R,male,female,web,sag,outer,tip,mouth,reason,delta,seatWidth:2*R*sin(half)}
+
 }
 // Interior of the circular stock. Flat end contact would only be tangential.
 // Each arc between sockets begins after the previous strut and ends at
@@ -59,7 +98,8 @@ export function rimBetween(round,f,previous){
  return [...at(outer.slice(1),previous.a),...arc(R,A,B,2).slice(1,-1),...at(flip(outer.slice(1)),f.a)]
 }
 export function circleLayout(R,w,pad){
- const count=ceil((2*R+2*pad-1e-7)/w)
+ const count=1
+ if(abs(w-2*R)>1e-7)throw Error("El diámetro debe coincidir con el ancho medido.")
  return {a:0,x:0,y:0,L:2*R,width:2*R,caliper:2*R,pad,count}
 }
 // Minimum horizontal separation on the straight flanks (same depth).

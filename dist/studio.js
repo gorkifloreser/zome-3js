@@ -13,6 +13,7 @@ function timber(a,b,w,h,col){
 }
 function draw(){
  let W=c.clientWidth,H=c.clientHeight,A=W/H,s=span/zoom*Math.max(.69,.61/A)
+ if(networkState?.solo&&barView.focus==='both')s=Math.max(w,span*Math.max(.29,.59/A))/zoom
  Object.assign(cam,{left:-s*A,right:s*A,top:s,bottom:-s})
  cam.position.copy(target).addScaledVector(V(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)),70000)
  if(insideView&&mode==='doors'){
@@ -64,6 +65,8 @@ import {installCam} from './cam-ui.js'
 import {defaultStock} from './cam-core.js'
 import {currentNetwork,networkView} from './hub-network.js'
 import {depthRender} from './ari-view.js'
+import {installBars} from './bar-ui.js'
+let barView={family:'Z04C',copy:0,hubs:false,focus:'both'},syncBars
 let hubProfile={},hubPanel=0
 let openSeat,openHub,withHubs=false,networkState=null,hubFailure=''
 let stock=10*12*25.4,cell,sku='',price=null
@@ -79,8 +82,8 @@ let integrated,budget,frontSlice=false,windows=structuredClone(windowDefaults),i
 let chosen=[0],specs=dirIds.map((_,dir)=>entrySpec(true,dir)),edit=0,reveal=false,turn=0,plans=[],intersections=new Map()
 let fitProfile,guard,sky=false,top=0,ring=1,cut=.625,stage=-1,partial=false,steps=[]
 let isolated=false,member=0,book,config,rev,baseTri=false,art=[],lastK=4,cacheKey='',triangleIssue=false
-const local=()=>mode!=='full'&&mode!=='tri'&&mode!=='rim'&&mode!=='doors'&&!baseTri
-const info=()=>({withHubs,hubProfile,cam:cell?.get(),turn,windows,specs,gold,integrated,sku,price,chosen,budget,bedMM:cell?(transport.get().length-transport.get().margin)*10:1450,book,packing,kerf,trim,stock,rev,k,mode,node,config,guard,models,all,geomOK,sel,member,baseTri,doorCount:chosen.length+windows.dirs.length,types,vol,stage,section:num('section')||38,unapplied:!$('dimError').hidden})
+const local=()=>mode!=='strut'&&mode!=='full'&&mode!=='tri'&&mode!=='rim'&&mode!=='doors'&&!baseTri
+const info=()=>({withHubs,hubProfile,barView,cam:cell?.get(),turn,windows,specs,gold,integrated,sku,price,chosen,budget,bedMM:cell?(transport.get().length-transport.get().margin)*10:1450,book,packing,kerf,trim,stock,rev,k,mode,node,config,guard,models,all,geomOK,sel,member,baseTri,doorCount:chosen.length+windows.dirs.length,types,vol,stage,section:num('section')||38,unapplied:!$('dimError').hidden})
 const color=i=>colors[i%colors.length]
 const pal=i=>'<i style="background:#'+color(i).toString(16)+'"></i>'+book.nodes[k].arms[i].id
 function compute(){
@@ -264,7 +267,7 @@ function render(){
  if(withHubs&&!starView&&!railOnly&&!axesView&&!reveal){
   try{
    const net=currentNetwork(book,hubProfile.gap??cell.get().gap,hubProfile)
-   networkState=networkView({book,net,k,mode,sep,member,isolated,baseTri,panel:hubPanel,mesh,spread:$('explodeAll').checked,openings:integrated,frontSlice,focus:activePlan()})
+   networkState=networkView({book,net,k,mode,sep,member,isolated,barView,baseTri,panel:hubPanel,mesh,spread:$('explodeAll').checked,openings:integrated,frontSlice,focus:activePlan()})
    ;({target,span}=networkState)
    if(mode==='doors'&&closeView&&activePlan()){
     const p=activePlan()
@@ -272,7 +275,7 @@ function render(){
     span=Math.max(...p.rows.map(x=>x.span+2*w),p.height+2*w)*1.2
    }
    draw();return
-  }catch(e){hubFailure=e.message;clear()}
+   }catch(e){hubFailure=e.message;clear();span=D;target=V();draw();return}
  }
  if(mode==='doors'&&railOnly&&activeRail()){
   const b=activeRail().bar
@@ -396,6 +399,7 @@ function ui(){
  const j=local(),tr=mode==='tri',H=D*ratio,N=book.nodes[k],count=N.arms.length
  for(let id of ['full','detail','tri','crown','foot'])$(id).classList.toggle('on',id===mode)
  for(let id of ['hor','ver','free'])$(id).classList.toggle('on',gold===id)
+ $('explodeAll').parentElement.hidden=false
  $('pull').hidden=mode==='full'||mode==='rim'||mode==='doors'||(tr&&!models[sel].ok)||(j&&isolated)
  $('panel').hidden=!tr;$('vertex').hidden=tr||mode==='full'||mode==='rim';$('shell').hidden=mode!=='full'
  $('join').hidden=tr||mode==='rim'
@@ -475,28 +479,40 @@ function syncSystem(){
  $('networkNote').hidden=!withHubs
  $('hubPanelBox').hidden=!withHubs||mode!=='tri'
  $('networkCheck').hidden=!withHubs
+ $('strut').hidden=!withHubs
+ $('strut').classList.toggle('on',mode==='strut')
+ if(!withHubs||!networkState)syncBars()
+ if(mode==='strut'){$('vertex').hidden=true;$('pull').hidden=true}
  if(!withHubs)return
  const v=networkState
  if(!v){
   $('hubPanelBox').hidden=true
   $('networkNote').textContent=hubFailure||'Esta vista auxiliar pertenece a la unión directa. Vuelve a Zome para ver los núcleos.'
-  $('tag').textContent='Referencia de unión directa · '+(hubFailure||'sin núcleos')
+  $('tag').textContent=hubFailure?'Geometría bloqueada':'Referencia de unión directa · sin núcleos'
   return
  }
  const net=currentNetwork(book,hubProfile.gap??cell.get().gap,hubProfile),r=v.hub
  $('kicker').textContent='HUB & STRUT · ESTUDIO 3D'
  $('crown').classList.toggle('on',mode==='rim'||mode==='crown')
- const size='Ø '+f(2*r.R,1)+' mm'
- const caption=v.disks+' núcleos · '+v.lines+' barras'
- $('networkNote').textContent=v.err||((v.detail||mode==='rim')?size+' · '+(r.space<=0?'Solape de '+f(-r.space,2)+' mm entre vecinos.':'Revisa los extremos en el detalle 3D.'):caption+'. Vista de volumen. '+(net.overlap?net.overlap+' barras sin espacio en la retícula íntegra. Coral indica solape.':'Falta validar los encastres y la sujeción.'))
+ const size='Ø '+w+' mm · circunferencia '+f(Math.PI*w,2)+' mm · alto '+t+' mm'
+ const caption=v.disks+' núcleos · '+v.lines+' barras'+(v.blocked?' · '+v.blocked+' sin encastre':'')
+ const warning=v.err||(net.overlap?net.overlap+' barras sin resolver en la retícula. Los ejes coral señalan conflictos.':'Cierre, CNC y resistencia pendientes.')
+ $('networkNote').textContent='Un disco por retazo de polín. '+size+'. '+warning
  $('counts').textContent=caption+' · '+book.bars.length+' familias de referencia. Sin despiece de producción.'
- $('tag').textContent=v.err||(v.detail?(k?'Núcleo '+k:'Corona')+' · '+size+' · '+v.lines+(v.lines===1?' extremo':' extremos'):caption+(net.overlap&&!baseTri?' · coral = solape':''))
- $('report').textContent='Muestras de las puntas. Cada alojamiento se calcula con el ángulo local de la barra.'
- $('barlen').textContent='Eje entre vértices '+f(node.match[member].L,2)+' mm · muestra parcial'
+ $('tag').textContent=v.detail?(k?'Núcleo '+k:'Corona')+' · Ø '+w+' mm · '+v.lines+' barras'+(v.blocked?' · conflicto':''):caption
+ $('report').textContent='Extremos tallados en el mismo polín. Los ángulos de la tabla corresponden a los ejes originales.'
+ const b=v.selected?.bar
+ $('barlen').textContent=b?.ok?b.code+' · exterior '+f(b.span,3)+' × '+w+' × '+t+' mm':b?.error||''
  $('dimline').hidden=true
  $('stepStock').querySelector('summary output').textContent='Sin cotizar'
  $('stepCheck').querySelector('summary output').textContent='Núcleos'
- $('isolate').textContent=isolated?'Ver nudo':'Aislar punta'
+ $('isolate').textContent=isolated?'Ver nudo':'Aislar barra'
+ if(v.solo){
+  $('head').textContent=b.ok?'Barra completa':'Barra en revisión'
+  $('pull').hidden=!barView.hubs||!b.ok
+  $('explodeAll').parentElement.hidden=true
+ }
+ syncBars(book,net,v,barView)
  if(mode==='rim')$('ringText').textContent=caption+' · '+size+'. Selecciona un nudo para ver sus ranuras.'
  if(v.face){
   const {face,panels}=v
@@ -505,22 +521,23 @@ function syncSystem(){
   $('panel').hidden=true
   fill('networkPanel',panels.map((p,i)=>[i,p.label]),hubPanel)
   $('keys').textContent=face.edges.map(x=>x.code).join(' · ')
-  const refs=face.edges.map(x=>net.all.bars.find(b=>b.code===x.code))
-  $('networkNote').textContent='Distancia entre hombros en mm. '+refs.map(b=>b.code+' '+f(b.space,2)).join(' · ')+'. '+(refs.some(b=>b.space<=0)?'Los núcleos se invaden.':'Vista de volumen. Inspecciona cada unión en Nudos.')
+  const refs=face.edges.map(x=>net.parts.get(x.code))
+  $('networkNote').textContent=size+'. Largos exteriores en mm. '+refs.map(b=>b.code+' '+(b.ok?f(b.span,2):'bloqueada')).join(' · ')+'. '+warning
   $('tag').textContent=caption+' · '+face.label
  }
  if(baseTri)$('angles').innerHTML=table(['Triángulo','Componentes'],[['Base','3 barras y 3 núcleos']])
 }
 function chooseSystem(on){
  withHubs=on
- if(stage>=0){switchTo('full');return}
+ if(!on&&mode==='strut'||stage>=0){switchTo('full');return}
  isolated=false;starView=railOnly=axesView=reveal=false
  update();reset()
 }
 function update(){compute();render();ui()}
-function reset(){if(mode==='doors'&&starView){inspectJamb(railOnly);return}if(cell&&mode==='doors'&&activeTab!=='Zome'&&integrated?.complete&&activePlan()){axesView=reveal=false;faceOpening();return}if(cell&&mode==='doors'&&(insideView||frontSlice||closeView||railOnly)){completeView();render();ui()}insideView=false;yaw=mode==='doors'?pi/2-.25:mode==='crown'||baseTri?0:.32;pitch=mode==='doors'?.30:mode==='rim'?1:mode==='crown'&&!top?-.65:baseTri?.12:mode==='full'?(top?.53:.16):.32;if(isolated&&local()){yaw=.08;pitch=.34}if(mode==='tri'&&single){yaw=.07;pitch=.14}zoom=1;$('view').selectedIndex=0;draw()}
+function reset(){if(mode==='doors'&&starView){inspectJamb(railOnly);return}if(cell&&mode==='doors'&&activeTab!=='Zome'&&integrated?.complete&&activePlan()){axesView=reveal=false;faceOpening();return}if(cell&&mode==='doors'&&(insideView||frontSlice||closeView||railOnly)){completeView();render();ui()}insideView=false;yaw=mode==='doors'?pi/2-.25:mode==='crown'||baseTri?0:.32;pitch=mode==='doors'?.30:mode==='rim'?1:mode==='crown'&&!top?-.65:baseTri?.12:mode==='full'?(top?.53:.16):.32;if(networkState?.solo||isolated&&local()){yaw=.07;pitch=.31}if(mode==='tri'&&single){yaw=.07;pitch=.14}zoom=1;$('view').selectedIndex=0;draw()}
 function switchTo(id,level){
  stage=-1;partial=false;mode=id;single=!!cell&&id==='tri';if(single)sel=0;starView=railOnly=false;isolated=false;member=0;baseTri=false;fitmsg='';$('e').value=0
+ if(id==='strut')$('explodeAll').checked=true
  if(id==='detail')k=level??clamp(lastK,1,l-1)
  if(id==='foot')k=l
  if(id==='crown')k=top
@@ -535,8 +552,8 @@ $('k').oninput=()=>{let v=num('k');if(v>0&&v<l)lastK=v;switchTo(v===top?'crown':
 for(let id of ['bottom','atBase'])$(id).onclick=()=>{baseTri=id==='bottom';$('e').value=0;update();reset()}
 for(let id of ['hor','ver','free'])$(id).onclick=()=>{gold=id;fitmsg='';update()}
 $('e').oninput=render
-$('isolate').onclick=()=>{isolated=!isolated;$('e').value=0;render();ui();reset()}
-$('member').onchange=()=>{member=num('member');render();ui()}
+$('isolate').onclick=()=>{barView.focus='both';isolated=!isolated;$('e').value=0;render();ui();reset()}
+$('member').onchange=()=>{member=num('member');render();ui();if(isolated)reset()}
 $('which').onchange=()=>{if(local()){member=num('which');render();ui()}}
 $('frameFix').onclick=()=>{D=Math.ceil(minimum*1.005);D=Math.min(30000,D);fitmsg='Se conserva la proporción.';sel=0;update();reset()}
 $('single').onclick=()=>{single=!single;update();reset()}
@@ -886,12 +903,14 @@ installLab(info,save,transport,pricing,p=>{
 })
 function snapshot(){
  if(!$('dimError').hidden)return null
- return {hasLayout,withHubs,hubProfile,hubPanel,windows:structuredClone(windows),stock,price,sku,camSettings:cell?.get(),rev,D,ratio,gold,n,m:l,cut,sky,spin:0,ring,braced,mode,k,sel,stage,partial,baseTri,single,
+ return {hasLayout,withHubs,hubProfile,hubPanel,barView:{...barView},windows:structuredClone(windows),stock,price,sku,camSettings:cell?.get(),rev,D,ratio,gold,n,m:l,cut,sky,spin:0,ring,braced,mode,k,sel,stage,partial,baseTri,single,
   section:num('section')||38,t,w,depth:config.depth,neck:config.neck,joint:config.profile,apertures:2,flarePct:num("flarePct")||32,bed:transport.get(),
   turn,chosen:[...chosen],specs:specs.map(d=>({...d})),reveal,fields:captureFields(),cost:pricing.capture()}
 }
 function restoreModel(data){
- withHubs=data.withHubs===true;hubProfile=data.hubProfile||{};hubPanel=data.hubPanel||0
+ withHubs=data.withHubs===true;hubProfile=data.hubProfile?.single?data.hubProfile:{};hubPanel=Number.isInteger(data.hubPanel)?data.hubPanel:0
+ const selection=data.barView||{}
+ barView={family:typeof selection.family==='string'?selection.family:'Z04C',copy:Number.isInteger(selection.copy)?selection.copy:0,hubs:selection.hubs===true,focus:['E1','E2'].includes(selection.focus)?selection.focus:'both'}
  windows=structuredClone(data.windows||windowDefaults);stock=data.stock??3048;price=data.price??null;sku=data.sku??'';cell?.restore(data.camSettings)
  windows.angle=0
  ;({D,ratio,gold,cut,sky,ring,braced,mode,k,sel,stage,partial,baseTri,single,turn,reveal}=data)
@@ -950,6 +969,7 @@ function route(hash){
   chosen=hash==='#rumbos'?[0,1,2,3]:[0];edit=0
   switchTo('doors');return
  }
+ if(hash==='#barra'){switchTo('strut');return}
  if(hash==='#marcos'){switchTo('tri');return}
  switchTo('full')
  if(hash==='#optimizar')$('compare').onclick()
@@ -995,6 +1015,12 @@ if(typeof window!=='undefined'){
   else switchTo('full')
  })
  $('camTop').insertAdjacentHTML('beforeend','<div id="connectionBox"><div class="connectionChoice" role="group" aria-label="Sistema de unión actual"><button id="systemDirect">Colas de milano</button><button id="systemHub">Hub &amp; Strut</button></div><label id="hubPanelBox" hidden>Panel de la retícula<select id="networkPanel"></select></label><p id="networkNote" hidden></p><button class="primary" id="networkCheck" hidden>Inspeccionar núcleo y simular CNC</button></div>')
+ syncBars=installBars({save,change:(fields,show)=>{
+  Object.assign(barView,fields)
+  if(show||mode!=='strut'&&(fields.family!==undefined||fields.copy!==undefined)){switchTo('strut');return}
+  if(fields.hubs!==undefined)$('e').value=0
+  render();ui();reset()
+ }})
  $('systemDirect').onclick=()=>chooseSystem(false)
  $('systemHub').onclick=()=>chooseSystem(true)
  $('networkPanel').onchange=()=>{hubPanel=num('networkPanel');update();reset()}
@@ -1064,7 +1090,7 @@ if(typeof window!=='undefined'){
  // section, price and stock. Tab navigation must not overwrite a selection.
  $('section').value=defaultStock[3]
  ;({stock,price,sku}=cell.material(defaultStock[3]))
- if(!location.hash||['#zome9','#zome10','#paneles','#ensamblado','#zome-circular','#auditoria-circular','#circular','#hub','#asiento','#muesca','#fresas','#ventanas','#francesas','#cnc','#taller','#inicio','#optimizar','#temazcal','#rumbos','#puertas'].includes(location.hash)){
+ if(!location.hash||['#zome9','#zome10','#paneles','#ensamblado','#barra','#zome-circular','#auditoria-circular','#circular','#hub','#asiento','#muesca','#fresas','#ventanas','#francesas','#cnc','#taller','#inicio','#optimizar','#temazcal','#rumbos','#puertas'].includes(location.hash)){
   for(const [id,v] of Object.entries({n:16,layers:7,depth:10,neck:13,joint:'compact'}))$(id).value=v
   setPreset(5,false);chosen=[];windows.dirs=[]
  }
@@ -1072,7 +1098,7 @@ if(typeof window!=='undefined'){
 function visit(hash){
  if(!cell)return route(hash)
  for(const v of ['designer','bitsLab','camLab','seatLab','hubLab'])if($(v).open)$(v).close()
- if(['#ensamblado','#zome-circular','#auditoria-circular','#circular','#hub','#asiento','#paneles'].includes(hash))withHubs=['#zome-circular','#auditoria-circular','#circular'].includes(hash)
+ if(['#ensamblado','#barra','#zome-circular','#auditoria-circular','#circular','#hub','#asiento','#paneles'].includes(hash))withHubs=['#barra','#zome-circular','#auditoria-circular','#circular'].includes(hash)
  route(hash)
  if(hash==='#circular'||hash==='#auditoria-circular')openHub({round:true,audit:hash==='#auditoria-circular'})
  if(hash==='#asiento')openSeat()

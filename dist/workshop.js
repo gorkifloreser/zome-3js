@@ -321,7 +321,10 @@ const work=[
  [21,'Cierre del núcleo','Resolver levantamiento, juntas de encolado, giro entre extremos y acceso del útil. Probar armado, carga y humedad antes de usar.','Bloqueado'],
  [22,'Hub & Strut circular','Selector de unión, zome completo, base, corona, óculo y detalle de hombros curvos.','Implementado'],
  [22,'Barrido digital','Medir acceso, volumen de desbaste y altura inclinada por familia. Comparar mesa y cuna.','Implementado'],
- [22,'Prueba física','Resolver solapes, bloqueo exterior, cuna, recorrido, portaherramientas y ensayos de resistencia.','Bloqueado']
+ [22,'Prueba física','Resolver solapes, bloqueo exterior, cuna, recorrido, portaherramientas y ensayos de resistencia.','Bloqueado'],
+ [23,'Disco de un polín','Fijar diámetro al ancho real y altura al grosor. Bloquear perfiles saturados y mostrar la circunferencia.','Implementado'],
+ [23,'Barras completas','Aislar E1 y E2 con sus núcleos. Verificar posiciones, secciones y mallas de las copias. Exportar glTF, STL y CSV.','Implementado'],
+ [23,'Validación del conjunto','Validar los nudos de los vanos, la corona de 16 entradas, la cuna, las tolerancias y la retención en una prueba física.','Bloqueado']
 ]
 function scrum(info,save){
  $('scrum').onclick=()=>{

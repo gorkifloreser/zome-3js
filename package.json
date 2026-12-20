@@ -11,6 +11,7 @@
     "test:muesca": "node qa/muesca.mjs",
     "test:asiento": "node qa/asiento.mjs",
     "test:hub": "node qa/hub.mjs",
-    "test:circular": "node qa/circular.mjs"
+    "test:circular": "node qa/circular.mjs",
+    "test:strut": "node qa/strut.mjs"
   }
 }
