@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import {meshOverlap3D} from './mesh-overlap.mjs'
 import * as T from '../dist/three.js'
 import {pieceBook} from '../dist/precision.js'
 import {shell} from '../dist/layout-config.js'
@@ -73,7 +74,27 @@ assert(six,'Falta un nudo de seis barras en la retícula de prueba')
 const sixAssembly=assembledHub(six,net.links,n)
 assert.equal(sixAssembly.tails.length,6)
 assert.equal(sixAssembly.blocked.length,0)
+
 assert(sixAssembly.audit.every(x=>x.ok),'El nudo de seis barras contiene una malla abierta')
+
+// 3D collision regression on the complete six-port hub: the receiver core
+// and every full-length strut are now checked as actual closed triangle
+// meshes in one shared node frame. This is stronger than projected spacing.
+const collisionProbe=[0,0,0,4,0,0,0,4,0]
+assert.equal(meshOverlap3D(collisionProbe,collisionProbe).intersects,true,
+ 'El detector debe reconocer dos triángulos coplanares superpuestos')
+assert.equal(meshOverlap3D(collisionProbe,[10,0,0,14,0,0,10,4,0]).intersects,false,
+ 'El detector no debe marcar triángulos separados')
+const sixSolids=[{name:'núcleo',arr:sixAssembly.arr},
+ ...sixAssembly.tails.map(t=>({name:'strut '+t.code,arr:t.arr}))]
+const collisions=[]
+for(let i=0;i<sixSolids.length;i++)for(let j=i+1;j<sixSolids.length;j++){
+ const a=sixSolids[i],b=sixSolids[j],hit=meshOverlap3D(a.arr,b.arr)
+ if(hit.intersects)collisions.push({a:a.name,b:b.name,...hit})
+}
+assert.deepEqual(collisions,[],
+ 'Interferencia 3D en el hub de seis entradas: '+JSON.stringify(collisions.slice(0,5)))
+
 
 // Preserve the full 16-port crown refusal test separately from the
 // single-port perpendicular coupon. A single test coupon does not imply
