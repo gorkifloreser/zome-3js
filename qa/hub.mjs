@@ -30,7 +30,9 @@ const corner=survey(book({sky:false})).cases[0]
 assert.equal(hubSolids(corner).tails.length,16)
 assert.equal(review(survey(book({w:75,t:75})).cases[3],defaults).unreached,31)
 const files=hubFiles(n,hubSolids(n),defaults,a)
-assert.equal(Object.keys(files).length,9)
+assert.equal(Object.keys(files).length,10)
+assert('tiras-nucleo.csv' in files)
+assert.equal(files['tiras-nucleo.csv'].split('\\r\\n').length,n.stock.count+1)
 const v=JSON.parse(files['estudio.json']).litros
 assert(Math.abs(v.gross-2.67462)<1e-6&&v.net>1.4&&v.net<1.41&&v.yieldPct<53)
 for(const [name,file] of Object.entries(files))if(name.endsWith('.stl'))assert.equal(file.length,new DataView(file.buffer).getUint32(80,true)*50+84)
