@@ -76,3 +76,22 @@ La probeta cambia el ajuste de partida a cuello 16 mm y holgura 0.45 mm. No es u
 El modo **Simulación CNC · 3 ejes** de los hubs multipuerto añade un plan de proceso al JSON de auditoría. Evalúa acceso vertical a cavidades, extremos de struts en cuna, gálibo Z y largo útil. Distingue el acceso local de cada extremo de la capacidad de mecanizar la barra completa. En el caso de referencia 5×2 m, 16 lados y sección 90×39 mm, las cavidades y extremos locales son accesibles en la simulación, pero 14 de 22 familias exceden el gálibo Z de 100 mm. El plan queda **BLOQUEADO** hasta resolver esas familias.
 
 **Límites obligatorios:** los STL 3axis son orientación de puesta, no trayectorias. No se genera G-code. No está simulada la colisión real de portaherramientas, tuerca ER11, husillo, prensas y topes. Las puestas y volteos son una propuesta geométrica que debe confirmarse en CAM con el equipo medido. No autoriza corte ni construcción. Hace falta probeta física y cálculo/ensayo estructural.
+
+
+## Sprint 27 · Corona funcional con núcleo laminado
+
+La corona de 16 puertos ya no se limita a un disco de un solo polín de 90 mm. El generador busca automáticamente un radio mayor cuando la envolvente angular de las colas de milano no cabe en el disco original. El tamaño resultante se traduce a un blank de varias tiras de 90 mm, conservando el perfil de 14° y el tabique mínimo definido por el diseño. Se puede limitar con el parámetro `maxHubRadius`; si no cabe dentro del límite, el hub se bloquea en lugar de solapar alojamientos.
+
+La validación de aceptación para una corona cerrada exige:
+- 16 puertos con geometría válida; 16 barras de corona presentes y sin conexiones omitidas.
+- Mallas cerradas para el núcleo y las barras.
+- Separación proyectada mínima de 1 mm entre los sólidos de las barras.
+- Pared y tabiques del núcleo de al menos 12 mm.
+- Blank laminado dentro de la mesa CNC de 600 × 500 mm y sin juntas de pegado que crucen alojamientos.
+- Barrido geométrico de acceso vertical en los 16 alojamientos y acceso de los 16 extremos en una cuna fija, con husillo Z fijo y movimientos XYZ. No se utiliza cuarto eje.
+
+La exportación de un hub individual incorpora `tiras-nucleo.csv`; el ZIP de la estructura incluye `tiras-nucleos.csv`. Ambos listan longitud, ancho, espesor, orientación, posición transversal y junta entre tiras. El JSON conserva el blank laminado y sus coordenadas. El proceso CNC se marca como bloqueado cuando una junta de pegado atraviesa una cavidad.
+
+**Alcance y límites:** estos controles validan geometría, ensamblaje digital, dimensiones de blank y acceso raster/geométrico de las herramientas de estudio. No son una simulación CAM completa ni sustituyen la medición de portaherramientas, tuerca ER11, husillo, puente, topes y prensas; no generan G-code. Tampoco certifican retención mecánica, capacidad de carga, resistencia a huracanes/sismos ni durabilidad de las juntas laminadas. Antes de fabricar hacen falta CAM con el útil real, probetas físicas y cálculo/ensayo estructural.
+
+El límite global de producción sigue siendo independiente del hub: en el ejemplo de referencia 5 × 2 m con sección 90 × 39 mm, 14 de 22 familias de barras exceden el gálibo Z de 100 mm. El hub de corona puede ensamblarse geométricamente, pero el zome completo no queda autorizado para corte hasta resolver también esos largos y sus puestas.
