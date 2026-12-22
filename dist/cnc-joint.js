@@ -87,7 +87,7 @@ export function perpendicularCncPlan(model,cam={}) {
  const passes=Math.min(3,c.pass?.[0]??3)
  return {
   schema:'zome-cnc-3axis-v1',
-  status:pass?'GEOMETRÍA_3_EJES_COMPATIBLE':'BLOQUEADO',
+  status:pass?'PUESTA_XYZ_PRELIMINAR':'BLOQUEADO',
   geometryPass:pass,
   machiningAuthorized:false,
   gcodeGenerated:false,
