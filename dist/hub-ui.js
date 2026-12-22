@@ -86,10 +86,18 @@ export function installHub(info,save,whole){
   $('Value').textContent=sep+' %'
   if(perp){
    if(!perpendicular){view.set(null);$('View').hidden=true;$('Save').disabled=true;return}
-   $('View').hidden=false;$('Save').disabled=false
+   $('View').hidden=false
    $('Legend').innerHTML='<span>'+id(r.k)+' · Puerto '+perpendicular.joint.port+'</span><b>Hub / Strut · 90°</b>'
    $('Caption').textContent='Probeta local orientada al eje real del strut. Cara del asiento perpendicular al eje de entrada.'
-   $('PerpInfo').innerHTML='<b>Ángulo de asiento: 90°</b><div>Barra '+perpendicular.joint.port+' · inclinación real en la retícula '+ang(r.ports.find(x=>x.arm.id===perpendicularArm)?.arm.tilt??0)+'.</div><div>Error de ortogonalidad del marco: '+(perpendicular.frame.orthogonalityError*1e6).toFixed(3)+' µrad · determinante '+perpendicular.frame.determinant.toFixed(6)+'.</div><div>Pared del hub: '+mm(perpendicular.marks.wall)+' · captura geométrica: '+mm(perpendicular.marks.capture)+'.</div><small>Una conexión aislada. La unión de todas las barras en un mismo cuerpo sigue pendiente.</small>'
+   const m=perpendicular.marks,warnings=[]
+   if(m.stockMargin<0)warnings.push('El macho rebasa la sección de madera.')
+   if(m.wall<12)warnings.push('La pared residual es menor de 12 mm.')
+   if(m.shoulder<10)warnings.push('El hombro es menor de 10 mm.')
+   if(m.cut<0)warnings.push('La fresa Ø12.7 no cabe en el fondo de esta geometría.')
+   if(m.low<0)warnings.push('La holgura puede trabarse con el error de ±0.2 mm por pieza.')
+   if(m.capture<=0)warnings.push('La cabeza no tiene captura geométrica positiva.')
+   $('Save').disabled=m.stockMargin<0
+   $('PerpInfo').innerHTML='<b>Ángulo de asiento: 90°</b><div>Barra '+perpendicular.joint.port+' · inclinación real en la retícula '+ang(r.ports.find(x=>x.arm.id===perpendicularArm)?.arm.tilt??0)+'.</div><div>Error ortogonal equivalente: '+(Math.asin(perpendicular.frame.orthogonalityError)*1e6).toFixed(3)+' µrad · determinante '+perpendicular.frame.determinant.toFixed(6)+'.</div><div>Pared del hub: '+mm(m.wall)+' · captura geométrica: '+mm(m.capture)+' · hombro: '+mm(m.shoulder)+'.</div>'+(warnings.length?'<div><b>Advertencias</b>'+warnings.map(x=>'<p>'+x+'</p>').join('')+'</div>':'<div>La probeta cumple los filtros geométricos locales incluidos.</div>')+'<small>Una conexión aislada. La unión de todas las barras en un mismo cuerpo sigue pendiente.</small>'
    $('Readout').innerHTML=[[ '90°','Cara hub / eje strut'],[mm(perpendicular.marks.wall),'Pared del receptor'],[mm(perpendicular.marks.capture),'Captura geométrica'],[ang(r.ports.find(x=>x.arm.id===perpendicularArm)?.arm.tilt??0),'Inclinación Zome real']].map(([v,n])=>'<div><strong>'+v+'</strong>'+n+'</div>').join('')
    view.set({mode:'pair',r:perpendicular,sep})
    return
