@@ -63,6 +63,16 @@ for(const r of net.all.cases){
  }
 }
 assert(clearance>=1-1e-6)
+
+// Explicit regression: a six-strut node must assemble all six real bars,
+// with closed hub/stock meshes and no silently omitted connection.
+const six=net.all.cases.find(r=>r.ports.length===6)
+assert(six,'Falta un nudo de seis barras en la retícula de prueba')
+const sixAssembly=assembledHub(six,net.links,n)
+assert.equal(sixAssembly.tails.length,6)
+assert.equal(sixAssembly.blocked.length,0)
+assert(sixAssembly.audit.every(x=>x.ok),'El nudo de seis barras contiene una malla abierta')
+
 const bars=barAudit(b,net.all,defaults)
 for(const row of bars)assert(abs(row.span-net.parts.get(row.code).span)<1e-7)
 for(const [w,t] of [[75,75],[89,38],[90,39],[100,50],[105,30]]){
@@ -92,6 +102,17 @@ for(const [family,entries] of net.links.byCode){
  }
 }
 const closed=make({sky:false}),attempt=currentNetwork(closed,.15)
+const crown=attempt.all.cases.find(r=>r.k===0)
+assert(crown,'Falta el nudo superior sin óculo')
+assert.equal(crown.ports.length,16)
+assert.match(crown.reason,/Se requieren/,'La corona de 16 entradas debe informar el conflicto angular')
+const apexEdges=attempt.links.byCode.get('Z01')
+assert.equal(apexEdges.length,16)
+assert.equal(new Set(apexEdges.map(x=>x.ends[0].port)).size,16)
+assert.deepEqual(apexEdges.map(x=>x.ends[0].port).sort(),
+ Array.from({length:16},(_,i)=>'T'+String(i+1).padStart(2,'0')))
+assert(apexEdges.every(x=>x.ends[0].node==='CIMA'&&!x.bar.ok),
+ 'La corona inviable no debe exportar barras como piezas válidas')
 assert.equal(attempt.all.cases[0].R,45)
 assert.equal(attempt.overlap,16)
 const refused=barFiles(closed,attempt)
