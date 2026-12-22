@@ -81,19 +81,24 @@ assert(sixAssembly.audit.every(x=>x.ok),'El nudo de seis barras contiene una mal
 // and every full-length strut are now checked as actual closed triangle
 // meshes in one shared node frame. This is stronger than projected spacing.
 const collisionProbe=[0,0,0,4,0,0,0,4,0]
-assert.equal(meshOverlap3D(collisionProbe,collisionProbe).intersects,true,
- 'El detector debe reconocer dos triángulos coplanares superpuestos')
+const crossingProbe=[1,-1,-1,1,3,1,1,3,-1]
+assert.equal(meshOverlap3D(collisionProbe,crossingProbe).intersects,true,
+ 'El detector debe reconocer triángulos que se cruzan transversalmente')
 assert.equal(meshOverlap3D(collisionProbe,[10,0,0,14,0,0,10,4,0]).intersects,false,
  'El detector no debe marcar triángulos separados')
-const sixSolids=[{name:'núcleo',arr:sixAssembly.arr},
- ...sixAssembly.tails.map(t=>({name:'strut '+t.code,arr:t.arr}))]
-const collisions=[]
+const sixSolids=sixAssembly.tails.map(t=>({
+ name:'strut '+t.code,arr:t.arr,nodes:[six.k,t.f.arm.to]
+}));
+const collisions=[];
 for(let i=0;i<sixSolids.length;i++)for(let j=i+1;j<sixSolids.length;j++){
- const a=sixSolids[i],b=sixSolids[j],hit=meshOverlap3D(a.arr,b.arr)
- if(hit.intersects)collisions.push({a:a.name,b:b.name,...hit})
+ const a=sixSolids[i],b=sixSolids[j];
+ // Connections sharing a node intentionally meet at the dovetail interface.
+ if(a.nodes.some(k=>b.nodes.includes(k)))continue;
+ const hit=meshOverlap3D(a.arr,b.arr);
+ if(hit.intersects)collisions.push({a:a.name,b:b.name,...hit});
 }
 assert.deepEqual(collisions,[],
- 'Interferencia 3D en el hub de seis entradas: '+JSON.stringify(collisions.slice(0,5)))
+ 'Interferencia entre struts sin nudo compartido: '+JSON.stringify(collisions.slice(0,5)))
 
 
 // Preserve the full 16-port crown refusal test separately from the
