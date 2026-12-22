@@ -5,6 +5,7 @@ import * as T from './three.js'
 import {designSeat} from './ari.js'
 import {auditMesh} from './precision.js'
 import {hubAt} from './strut.js'
+import {perpendicularMachineMeshes} from './cnc-joint.js'
 
 const V=(...a)=>new T.Vector3(...a)
 const {abs}=Math
@@ -30,7 +31,7 @@ export function perpendicularSeat(r,arm,n,opts={}){
  const determinant=basis.determinant()
  if(abs(determinant-1)>1e-7)throw Error('La orientación perpendicular no conserva una base rígida.')
  const model=designSeat({
-  angle:90,w:r.w,t:r.t,depth:12,neck:13,gap:r.p?.gap??.15,
+  angle:90,w:r.w,t:r.t,depth:12,neck:16,gap:.45,
   floor:.4,round:true,...opts
  })
  const prismH=transformMesh(model.prismH,basis)
@@ -38,11 +39,12 @@ export function perpendicularSeat(r,arm,n,opts={}){
  const audit=[auditMesh(prismH),auditMesh(prismM)]
  if(!audit.every(x=>x.ok))throw Error('La transformación abrió una de las mallas.')
  return {
-  ...model,prismH,prismM,audit,
+  ...model,prismHLocal:model.prismH,prismMLocal:model.prismM,prismH,prismM,audit,
   frame:{
    angle:90,axis:axis.toArray(),seatNormal:axis.toArray(),receiver:side.toArray(),thickness:normal.toArray(),
    orthogonalityError:orthogonality,determinant
   },
-  joint:{type:'perpendicular-seat',angle:90,port:arm.id,node:r.k,units:'mm'}
+  joint:{type:'perpendicular-seat',angle:90,port:arm.id,node:r.k,units:'mm'},
+  cncMeshes:perpendicularMachineMeshes({prismH:model.prismH,prismM:model.prismM})
  }
 }
