@@ -55,3 +55,24 @@ La separación de 1 mm ya medida entre barras es una comprobación **proyectada*
 En **Núcleo 3D → Asiento perpendicular** se puede elegir un nudo y una barra de ese nudo. El visor muestra una pareja aislada de piezas: receptor (hub) y macho (strut), con el plano de asiento a 90° del eje longitudinal real de la barra. La probeta se orienta en el marco local 3D del nudo; la retícula original no se deforma. El selector permite inspeccionar cada puerto, incluso como ensayo local de una entrada de la corona.
 
 El ZIP de esta vista contiene los STL del receptor y del strut y un JSON con sección, puerto y marco de orientación. No contiene un hub completo con todas sus conexiones simultáneas. La geometría sigue bloqueada para producción: faltan el volumen compartido multipuerto, detección global de colisiones, orden de inserción, retención, acceso CAM, pruebas físicas y cálculo estructural. La nueva regresión se ejecuta mediante `npm test` junto con `qa/strut.mjs`.
+
+
+## Sprint 26 · Puestas de CNC de tres ejes para Hub & Strut
+
+La variante **Asiento perpendicular** usa una pareja receiver/strut a 90° entre sus ejes, orientada al marco 3D real del puerto Zome. El receptor y el macho se exportan dos veces: en su posición de ensamble y en sendos marcos de preparación para mecanizado. El paquete ZIP contiene los cuatro STL, el JSON geométrico y `plan-cnc-3-ejes.json`.
+
+El plan propone un spindle Z fijo, puestas estáticas XYZ y volteos manuales de 180° entre caras; no usa un cuarto eje ni rotación durante el corte. Para el receptor, la boca del dovetail se presenta al husillo. Para el macho, el eje longitudinal se coloca sobre la mesa y la testa se presenta a la herramienta en una cuna fija. Las piezas se mecanizan por separado.
+
+Reglas duras de la probeta perpendicular:
+- Dovetail permitido: 14° por lado con 45804, Ø12.7 mm, filo 12.7 mm; la profundidad de ensayo se limita a 12.2 mm.
+- Desbaste plano 46315-K en pasadas de hasta 3 mm; acabado/perímetro con 46170-K.
+- Radio interior mínimo R3.2 mm; pared residual ≥12 mm; hombros ≥10 mm.
+- Fondo de la hembra ≥Ø12.7 mm para alojar la herramienta dovetail.
+- Holgura de ensayo por lado 0.45 mm: reserva 0.4 mm para el apilamiento de tolerancias de ±0.2 mm por componente.
+- La sección del macho debe permanecer dentro del polín y los dos retazos deben caber en mesa y recorrido Z con su cuna.
+
+La probeta cambia el ajuste de partida a cuello 16 mm y holgura 0.45 mm. No es un valor universal: cada sección se valida por separado. Por ejemplo, un 4×4 real de 89×89 mm se bloquea con el recorrido Z de 100 mm cuando se suma la altura de guía y prensa; una sección de 105×30 mm se bloquea por hombros insuficientes. No se deben forzar esos diseños; requieren redimensionar el nudo o cambiar el dispositivo.
+
+El modo **Simulación CNC · 3 ejes** de los hubs multipuerto añade un plan de proceso al JSON de auditoría. Evalúa acceso vertical a cavidades, extremos de struts en cuna, gálibo Z y largo útil. Distingue el acceso local de cada extremo de la capacidad de mecanizar la barra completa. En el caso de referencia 5×2 m, 16 lados y sección 90×39 mm, las cavidades y extremos locales son accesibles en la simulación, pero 14 de 22 familias exceden el gálibo Z de 100 mm. El plan queda **BLOQUEADO** hasta resolver esas familias.
+
+**Límites obligatorios:** los STL 3axis son orientación de puesta, no trayectorias. No se genera G-code. No está simulada la colisión real de portaherramientas, tuerca ER11, husillo, prensas y topes. Las puestas y volteos son una propuesta geométrica que debe confirmarse en CAM con el equipo medido. No autoriza corte ni construcción. Hace falta probeta física y cálculo/ensayo estructural.
