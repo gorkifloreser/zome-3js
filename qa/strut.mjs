@@ -10,7 +10,7 @@ import {assembledHub} from '../dist/hub-ui.js'
 import {perpendicularSeat} from '../dist/perpendicular.js'
 import {perpendicularCncPlan} from '../dist/cnc-joint.js'
 import {barFiles} from '../dist/bar-ui.js'
-import {barAudit} from '../dist/hub-sim.js'
+import {barAudit,hubAudit} from '../dist/hub-sim.js'
 import {defaults} from '../dist/cam-core.js'
 const make=options=>pieceBook(shell({base:5000,height:2000,sky:true,w:90,t:39,...options}).cfg)
 const b=make(),net=currentNetwork(b,.15)
@@ -135,6 +135,11 @@ const crownBlank=review(apex,{...defaults,tableX:600,tableY:500})
 assert(crownBlank.fits,'El blank laminado de la corona debe caber en la mesa CNC')
 assert.equal(crownBlank.bonds.length,0,'Ninguna línea de pegado debe cruzar una cola de milano')
 assert(crownBlank.length<=600&&crownBlank.width<=500,'El blank laminado debe respetar la mesa de 600 × 500 mm')
+const crownCnc=hubAudit(apex,defaults,.5)
+assert(crownCnc.pocket?.access,'La corona debe admitir acceso vertical de fresa en todos sus alojamientos')
+assert.equal(crownCnc.arms.length,16,'La auditoría de la corona debe incluir sus 16 extremos')
+assert(crownCnc.arms.every(x=>x.jig.access),'Los 16 extremos deben admitir puesta XYZ en cuna fija')
+assert(crownCnc.check.fits&&crownCnc.check.bonds.length===0,'La auditoría CNC debe respetar mesa y juntas de laminado')
 const crownEdges=apexNetwork.links.byCode.get('Z01')
 assert.equal(crownEdges.length,16)
 assert(crownEdges.every(x=>x.bar.ok),'Las 16 barras de la corona deben quedar ensambladas')
