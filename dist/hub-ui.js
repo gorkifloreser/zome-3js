@@ -4,6 +4,7 @@ import {Vector3} from './three.js'
 import {roundDefaults,survey,review,hubSolids} from './hub.js'
 import {seatView} from './ari-view.js'
 import {perpendicularSeat} from './perpendicular.js'
+import {perpendicularCncPlan} from './cnc-joint.js'
 import {stlFrom,zip} from './workshop.js'
 import {F} from './cam-core.js'
 const mm=x=>F(x,2)+' mm'
@@ -75,7 +76,7 @@ export function installHub(info,save,whole){
  const $=suffix=>document.getElementById('hub'+suffix)
  const dialog=document.createElement('dialog')
  dialog.id='hubLab';dialog.setAttribute('aria-label','Núcleo de madera');dialog.innerHTML=body;document.body.append(dialog)
- let mode='hub',book,cam,view,r,hub,all,links,perpendicular,perpendicularArm,baseReadout=''
+ let mode='hub',book,cam,view,r,hub,all,links,perpendicular,perpendicularPlan,perpendicularArm,baseReadout=''
  const audit=installAudit(()=>({book,cam,r:all?r:null}),save)
  function draw(){
   for(const b of $('Modes').children){if(!b.dataset.hub)continue;const on=b.dataset.hub===mode;b.classList.toggle('picked',on);b.setAttribute('aria-pressed',String(on))}
@@ -88,7 +89,7 @@ export function installHub(info,save,whole){
    if(!perpendicular){view.set(null);$('View').hidden=true;$('Save').disabled=true;return}
    $('View').hidden=false
    $('Legend').innerHTML='<span>'+id(r.k)+' · Puerto '+perpendicular.joint.port+'</span><b>Hub / Strut · 90°</b>'
-   $('Caption').textContent='Probeta local orientada al eje real del strut. Cara del asiento perpendicular al eje de entrada.'
+   $('Caption').textContent='Los ejes receiver / strut se cruzan a 90°. La boca del receptor mira a lo largo del eje del strut.'
    const m=perpendicular.marks,warnings=[]
    if(m.stockMargin<0)warnings.push('El macho rebasa la sección de madera.')
    if(m.wall<12)warnings.push('La pared residual es menor de 12 mm.')
@@ -96,10 +97,11 @@ export function installHub(info,save,whole){
    if(m.cut<0)warnings.push('La fresa Ø12.7 no cabe en el fondo de esta geometría.')
    if(m.low<0)warnings.push('La holgura puede trabarse con el error de ±0.2 mm por pieza.')
    if(m.capture<=0)warnings.push('La cabeza no tiene captura geométrica positiva.')
-   $('Save').disabled=m.stockMargin<0
-   $('PerpInfo').innerHTML='<b>Ángulo de asiento: 90°</b><div>Barra '+perpendicular.joint.port+' · inclinación real en la retícula '+ang(r.ports.find(x=>x.arm.id===perpendicularArm)?.arm.tilt??0)+'.</div><div>Error ortogonal equivalente: '+(Math.asin(perpendicular.frame.orthogonalityError)*1e6).toFixed(3)+' µrad · determinante '+perpendicular.frame.determinant.toFixed(6)+'.</div><div>Pared del hub: '+mm(m.wall)+' · captura geométrica: '+mm(m.capture)+' · hombro: '+mm(m.shoulder)+'.</div>'+(warnings.length?'<div><b>Advertencias</b>'+warnings.map(x=>'<p>'+x+'</p>').join('')+'</div>':'<div>La probeta cumple los filtros geométricos locales incluidos.</div>')+'<small>Una conexión aislada. La unión de todas las barras en un mismo cuerpo sigue pendiente.</small>'
+   $('Save').disabled=!perpendicularPlan?.geometryPass
+   const failed=perpendicularPlan?.checks.filter(x=>!x.ok)||[]
+   $('PerpInfo').innerHTML='<b>Unión receiver / strut: 90°</b><div>Puerto '+perpendicular.joint.port+' · inclinación real de la retícula '+ang(r.ports.find(x=>x.arm.id===perpendicularArm)?.arm.tilt??0)+'.</div><div>Error de ortogonalidad del marco: '+(Math.asin(perpendicular.frame.orthogonalityError)*1e6).toFixed(3)+' µrad · determinante '+perpendicular.frame.determinant.toFixed(6)+'.</div><div>Pared: '+mm(m.wall)+' · hombro: '+mm(m.shoulder)+' · captura geométrica: '+mm(m.capture)+'.</div><b>Plan CNC de 3 ejes: '+(perpendicularPlan?.status??'SIN PLAN')+'</b>'+(failed.length?'<div><b>Bloqueos</b>'+failed.map(x=>'<p>'+x.label+' · '+x.detail+'</p>').join('')+'</div>':'<div>La geometría y las envolventes nominales caben en las puestas XYZ propuestas.</div>')+'<small>La compatibilidad geométrica no sustituye CAM de herramienta/tuerca/prensas ni prueba física. Una conexión aislada, no un hub multipuerto completo.</small>'
    $('Readout').innerHTML=[[ '90°','Cara hub / eje strut'],[mm(perpendicular.marks.wall),'Pared del receptor'],[mm(perpendicular.marks.capture),'Captura geométrica'],[ang(r.ports.find(x=>x.arm.id===perpendicularArm)?.arm.tilt??0),'Inclinación Zome real']].map(([v,n])=>'<div><strong>'+v+'</strong>'+n+'</div>').join('')
-   view.set({mode:'pair',r:perpendicular,sep})
+   view.set({mode:'pair',r:perpendicular,sep,separationVector:perpendicular.frame.axis})
    return
   }
   $('Readout').innerHTML=baseReadout
@@ -143,8 +145,9 @@ export function installHub(info,save,whole){
   if(!port){perpendicular=null;$('PerpInfo').textContent='Este nudo no tiene un puerto seleccionable.';return}
   try{
    perpendicular=perpendicularSeat(r,port.arm,book.cfg.n)
-   $('PerpInfo').textContent='Conexión local válida · 90° · mallas cerradas. Estudio, no pieza de producción.'
-  }catch(e){perpendicular=null;$('PerpInfo').textContent='No se pudo generar la probeta: '+e.message}
+   perpendicularPlan=perpendicularCncPlan(perpendicular,cam)
+   $('PerpInfo').textContent='Probeta calculada · revisando las dos puestas XYZ.'
+  }catch(e){perpendicular=null;perpendicularPlan=null;$('PerpInfo').textContent='No se pudo generar la probeta: '+e.message}
  }
  function calculate(){
   all=null;r=null;audit.cancel()
@@ -189,9 +192,10 @@ export function installHub(info,save,whole){
  dialog.onclose=()=>{if(!dialog.open){audit.cancel();view?.set(null)}}
  $('Reset').onclick=reset
  $('Save').onclick=()=>{
-  if(mode==='hubPerp'&&perpendicular){
-   const meta={uso:'Probeta local perpendicular para un puerto. No representa el hub multipuerto completo ni autoriza mecanizado.',unidades:'mm',nudo:id(r.k),barra:perpendicularArm,seccion:[r.w,r.t],angulo:90,inclinacionZome:r.ports.find(x=>x.arm.id===perpendicularArm)?.arm.tilt,marco:perpendicular.frame,medidas:perpendicular.marks}
-   save('Estudio-perpendicular-'+id(r.k)+'-'+perpendicularArm+'.zip',zip({'hub-receptor.stl':stlFrom([{arr:perpendicular.prismH}]),'strut-macho.stl':stlFrom([{arr:perpendicular.prismM}]),'perpendicular.json':JSON.stringify(meta,null,2),'LEEME.txt':'Probeta aislada en el marco local del nudo. El asiento es perpendicular al eje del strut. Sin validación CAM, análisis de colisiones del hub completo, prueba física ni cálculo estructural. No mecanizar.'}))
+  if(mode==='hubPerp'&&perpendicular&&perpendicularPlan?.geometryPass){
+   const meta={uso:'Probeta local receiver/strut a 90°. No representa el hub multipuerto completo ni autoriza mecanizado.',unidades:'mm',nudo:id(r.k),barra:perpendicularArm,seccion:[r.w,r.t],anguloEntreEjes:90,inclinacionZome:r.ports.find(x=>x.arm.id===perpendicularArm)?.arm.tilt,marco:perpendicular.frame,medidas:perpendicular.marks}
+   const setup=perpendicular.cncMeshes
+   save('Estudio-perpendicular-'+id(r.k)+'-'+perpendicularArm+'.zip',zip({'hub-receptor-ensamble.stl':stlFrom([{arr:perpendicular.prismH}]),'strut-macho-ensamble.stl':stlFrom([{arr:perpendicular.prismM}]),'hub-receptor-3axis.stl':stlFrom([{arr:setup.receiver.arr}]),'strut-macho-3axis.stl':stlFrom([{arr:setup.strut.arr}]),'perpendicular.json':JSON.stringify(meta,null,2),'plan-cnc-3-ejes.json':JSON.stringify(perpendicularPlan,null,2),'LEEME.txt':'STL en mm. Los archivos 3axis se orientan con la cara de mecanizado hacia Z+. El receptor y el strut requieren puestas fijas separadas; las rotaciones indicadas son volteos manuales de 180°, nunca un cuarto eje. No contiene trayectorias ni código G. Verificar el modelo real de la fresa, tuerca, husillo, prensas, sujeción y material en CAM. No mecanizar ni construir sin probeta y revisión técnica.'}))
   }else if(hub)save('Estudio-nucleo-'+r.p.shape+'-'+id(r.k)+'.zip',zip(hubFiles(r,hub,cam,all)))
  }
  $('Open').onclick=open;$('Cam').onclick=open
