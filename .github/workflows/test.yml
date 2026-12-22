@@ -32,5 +32,7 @@ jobs:
         run: npm run test:hub
       - name: Circular hub geometry
         run: npm run test:circular
-      - name: Perpendicular seat coupon
+      - name: Hub and strut perpendicular ports
+        run: npm run test:strut
+      - name: Existing dovetail seat study
         run: npm run test:asiento
