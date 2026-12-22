@@ -28,10 +28,11 @@ function triangles(arr) {
   return out;
 }
 function bounds(items) {
-  return {
-    lo:[0,1,2].map(k=>Math.min(...items.map(x=>x.lo[k]))),
-    hi:[0,1,2].map(k=>Math.max(...items.map(x=>x.hi[k])))
-  };
+  const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
+  for(const item of items)for(let k=0;k<3;k++){
+    lo[k]=Math.min(lo[k],item.lo[k]);hi[k]=Math.max(hi[k],item.hi[k]);
+  }
+  return {lo,hi};
 }
 function tree(items) {
   const box=bounds(items);
