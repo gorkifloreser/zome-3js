@@ -111,7 +111,7 @@ const apexBook=make({sky:false}),apexNetwork=currentNetwork(apexBook,.15)
 const apex=apexNetwork.all.cases.find(r=>r.k===0)
 assert.equal(apex.ports.length,16)
 checkPerpendicular(apex,apex.ports[0].arm,n)
-for(const [sectionW,sectionT] of [[89,38],[89,89],[75,75],[100,50],[105,30]]){
+for(const [sectionW,sectionT] of [[89,38],[89,89],[75,75],[100,50],[30,105]]){
  const sizedBook=make({w:sectionW,t:sectionT}),sizedNetwork=currentNetwork(sizedBook,.15)
  const sizedNode=sizedNetwork.all.cases.find(r=>r.ports.length===6)
  assert(sizedNode)
@@ -120,9 +120,12 @@ for(const [sectionW,sectionT] of [[89,38],[89,89],[75,75],[100,50],[105,30]]){
   assert.equal(sized.plan.geometryPass,false)
   assert(sized.plan.checks.find(x=>x.id==='receiver-z').ok===false,'El 4×4 debe bloquearse cuando el fixture supera Z=100 mm')
  }
- if(sectionW===105&&sectionT===30){
+ if(sectionW===30&&sectionT===105){
   assert.equal(sized.plan.geometryPass,false)
-  assert(sized.plan.checks.find(x=>x.id==='shoulder').ok===false,'La sección delgada no conserva el hombro mínimo')
+  assert(sized.plan.checks.find(x=>x.id==='shoulder').ok===false,'La sección estrecha no conserva el hombro mínimo')
+ }
+ if(sectionW===89&&sectionT===89){
+  assert(sized.plan.checks.find(x=>x.id==='two-face-depth').ok===false,'Un espesor 89 mm exige más de 22 mm por cara')
  }
 }
 
