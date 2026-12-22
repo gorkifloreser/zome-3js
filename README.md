@@ -48,3 +48,10 @@ Ejecuta `npm run test:circular` para verificar las mallas, los conteos del model
 La batería general `npm test` incorpora ahora `qa/strut.mjs`. La prueba exige explícitamente que un nudo de seis barras entregue seis barras ensambladas, sin conexiones omitidas y con mallas cerradas. También comprueba que la corona de 16 entradas se identifique como un conflicto cuando el reparto angular no cabe en el disco de un solo polín: en ese caso se bloquea la exportación completa y se conserva únicamente el paquete parcial de estudio.
 
 La separación de 1 mm ya medida entre barras es una comprobación **proyectada** de los sólidos locales; no equivale a una detección general de intersecciones 3D entre triángulos. Siguen pendientes la colisión 3D global, una geometría alternativa para la corona de 16 entradas, la trayectoria real de inserción, el acceso del portaherramientas, la retención mecánica y los ensayos estructurales. Esta actualización es una mejora de verificación, no una autorización de fabricación.
+
+
+## Sprint 25 · Asiento perpendicular por puerto
+
+En **Núcleo 3D → Asiento perpendicular** se puede elegir un nudo y una barra de ese nudo. El visor muestra una pareja aislada de piezas: receptor (hub) y macho (strut), con el plano de asiento a 90° del eje longitudinal real de la barra. La probeta se orienta en el marco local 3D del nudo; la retícula original no se deforma. El selector permite inspeccionar cada puerto, incluso como ensayo local de una entrada de la corona.
+
+El ZIP de esta vista contiene los STL del receptor y del strut y un JSON con sección, puerto y marco de orientación. No contiene un hub completo con todas sus conexiones simultáneas. La geometría sigue bloqueada para producción: faltan el volumen compartido multipuerto, detección global de colisiones, orden de inserción, retención, acceso CAM, pruebas físicas y cálculo estructural. La nueva regresión se ejecuta mediante `npm test` junto con `qa/strut.mjs`.
