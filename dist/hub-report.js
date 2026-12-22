@@ -49,10 +49,10 @@ export function buildCncProcessPlan(report){
    {id:'45804',purpose:'Dovetail permitido',diameter:12.7,fluteLength:12.7,anglePerSide:14,maxDepth:12.2}
   ],
   setups:[
-   {id:'HUB-A',part:'Hub multipuerto',fixture:'Cara A hacia arriba; pieza indexada con topes',operations:['46315-K · desbaste de cavidades en pasadas ≤3 mm','46170-K · contorno exterior y acabado accesible'],note:'Las cavidades del hub circular actual son abiertas por la cara A; el acceso se estima con rayos verticales.'},
-   {id:'HUB-B',part:'Hub multipuerto',fixture:'Volteo manual 180° sobre registro',operations:['Terminar la cara opuesta y el perímetro residual'],note:'No usar cuarto eje ni girar la pieza durante el corte.'},
-   {id:'STRUT-E1',part:'Extremos de struts',fixture:'Cuna angular fija para E1',operations:['46315-K · desbaste por capas','46170-K · acabado de testa y hombros'],note:'Cuna inmóvil durante el mecanizado; verificar altura Z y prensas.'},
-   {id:'STRUT-E2',part:'Extremos de struts',fixture:'Cuna angular fija para E2',operations:['Reposicionar con el ángulo fijo correspondiente','Volteo manual 180° si se requiere la cara B','Acabado del extremo opuesto'],note:'No usar indexado rotativo ni cuarto eje.'}
+   {id:'HUB-A',part:'Hub multipuerto',fixture:'Cara A hacia arriba; pieza indexada con topes',operations:['46315-K · desbaste de cavidades en pasadas ≤3 mm','46170-K · contorno exterior y acabado accesible'],note:'Las cavidades del hub circular actual son abiertas por la cara A; el acceso se estima con rayos verticales.',axisMotion:'XYZ; husillo Z fijo durante el corte.'},
+   {id:'HUB-B',part:'Hub multipuerto',fixture:'Volteo manual 180° sobre registro',operations:['Terminar la cara opuesta y el perímetro residual'],note:'No usar cuarto eje ni girar la pieza durante el corte.',axisMotion:'XYZ; volteo manual de 180° solo entre puestas.'},
+   {id:'STRUT-E1',part:'Extremos de struts',fixture:'Cuna angular fija para E1',operations:['46315-K · desbaste por capas','46170-K · acabado de testa y hombros'],note:'Cuna inmóvil durante el mecanizado; verificar altura Z y prensas.',axisMotion:'XYZ; cuna angular fija, husillo Z fijo.'},
+   {id:'STRUT-E2',part:'Extremos de struts',fixture:'Cuna angular fija para E2',operations:['Reposicionar con el ángulo fijo correspondiente','Volteo manual 180° si se requiere la cara B','Acabado del extremo opuesto'],note:'No usar indexado rotativo ni cuarto eje.',axisMotion:'XYZ; reposicionar manualmente entre extremos.'}
   ],
   undercutPolicy:{allowed:'Solo cola de milano de 14° con 45804, máximo 12.2 mm de profundidad de ensayo.',roundHub:'El alojamiento circular abierto actual se mecaniza desde la cara A; no se asigna un socavado adicional.'},
   issues,
