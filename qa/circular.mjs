@@ -42,7 +42,7 @@ const view=(book,mode,k,extra={})=>{
  assert.equal(scene.children.length,v.disks+v.lines+v.blocked)
  assert(scene.children.every(o=>o.matrixWorld.elements.every(Number.isFinite)))
  if(mode==='full')assert.equal(v.blocked,currentNetwork(book,.15).overlap)
- if(mode==='crown'){assert.equal(v.blocked,16);assert.equal(v.lines,0)}
+ if(mode==='crown'){assert.equal(v.blocked,0);assert.equal(v.lines,16)}
  return [v.disks,v.lines+v.blocked]
 }
 assert.deepEqual(view(b,'full',4),[128,352])
