@@ -119,10 +119,11 @@ const apexNode=apexBook.nodes.find(node=>node.k===0)
 const apexPortCase={k:0,node:apexNode,w:apexBook.cfg.w,t:apexBook.cfg.t,p:{gap:.45}}
 checkPerpendicular(apexPortCase,apexNode.arms[0],n)
 for(const [sectionW,sectionT] of [[89,38],[89,89],[75,75],[100,50],[30,105]]){
- const sizedBook=make({w:sectionW,t:sectionT}),sizedNetwork=currentNetwork(sizedBook,.15)
- const sizedNode=sizedNetwork.all.cases.find(r=>r.ports.length===6)
- assert(sizedNode)
- const sized=checkPerpendicular(sizedNode,sizedNode.ports[0].arm,n)
+ const sizedBook=make({w:sectionW,t:sectionT})
+ const node=sizedBook.nodes.find(x=>x.arms.length===6)
+ assert(node,'Falta el marco de seis brazos para la sección '+sectionW+' × '+sectionT)
+ const sizedNode={k:node.k,node,w:sectionW,t:sectionT,p:{gap:.45}}
+ const sized=checkPerpendicular(sizedNode,node.arms[0],n)
  if(sectionW===89&&sectionT===89){
   assert.equal(sized.plan.geometryPass,false)
   assert(sized.plan.checks.find(x=>x.id==='receiver-z').ok===false,'El 4×4 debe bloquearse cuando el fixture supera Z=100 mm')
