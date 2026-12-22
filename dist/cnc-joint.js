@@ -68,8 +68,8 @@ export function perpendicularCncPlan(model,cam={}) {
  add('radius','Radio interior mínimo R3.2',p.round&&m.radius>=3.2,m.radius,3.2,'Radio interior compatible con la fresa recta de Ø6.35.')
  add('root','Ancho de fondo para fresa dovetail Ø12.7',m.cut>=0,m.floorWidth,dovetail?.d??null,'El ancho del fondo debe admitir el diámetro de corte.')
  add('dovetail-depth','Profundidad dentro del filo de 12.7 mm',p.depth<=Math.min(22,(dovetail?.h??0)-.5),p.depth,Math.min(22,(dovetail?.h??0)-.5),'Se conserva 0.5 mm de margen respecto del largo de filo.')
- const faceDepth=p.w/2
- add('two-face-depth','Profundidad por cara para el perfil pasante A/B',faceDepth<=22,faceDepth,22,'El perfil atraviesa el espesor completo; se reparte en dos puestas con un volteo manual. Cada cara debe quedar ≤22 mm.');
+ const faceDepth=p.w/2+.2
+ add('two-face-depth','Profundidad por cara para el perfil pasante A/B',faceDepth<=22,faceDepth,22,'Cada cara se mecaniza a mitad de espesor más 0.2 mm de solape; las dos puestas se registran y no deben superar 22 mm.');
 
  add('dovetail-angle','Único socavado: cola de milano 14°',abs((dovetail?.a??0)-14)<1e-8,(dovetail?.a??null),14,'No se autorizan otros socavados.')
  add('fit-low','Holgura mínima con tolerancia ±0.2 mm/pieza',m.low>=0,m.low,0,'Holgura nominal por lado menos 0.4 mm de acumulación.')
@@ -99,11 +99,13 @@ export function perpendicularCncPlan(model,cam={}) {
    finish:{id:finish?.id,diameter:finish?.d,fluteLength:finish?.h},
    dovetail:{id:dovetail?.id,diameter:dovetail?.d,fluteLength:dovetail?.h,anglePerSide:dovetail?.a,maxDepth:Math.min(22,(dovetail?.h??0)-.5)}
   },
+  registration:{datumHoles:2,diameter:6,location:'Caras no estructurales, separadas fuera de hombros y alojamiento',status:'Coordenadas pendientes de resolver con la sujeción real'},
+  throughProfile:{sectionThickness:p.w,cutDepthEachFace:faceDepth,overlap:2*faceDepth-p.w,faces:['A','B']},
   setups:[
-   {id:'HUB-A',part:'receiver',fixture:'Cuna fija; cara de entrada hacia arriba',spindleAxis:'Normal a la boca del alojamiento',operations:['46315-K · desbaste en pasadas ≤ '+passes+' mm','45804 · flancos de cola de milano de 14°','46170-K · contorno y acabado'],axisMotion:'XYZ; sin rotación durante el corte'},
-   {id:'HUB-B',part:'receiver',fixture:'Volteo manual de 180° sobre topes/registro',spindleAxis:'Z fijo',operations:['Terminar el perímetro exterior y la cara opuesta; no repetir el alojamiento'],axisMotion:'XYZ; volteo manual entre puestas'},
-   {id:'STRUT-A',part:'strut',fixture:'Cuna angular estática; extremo macho accesible desde arriba',spindleAxis:'Normal a la cara de mecanizado del macho',operations:['46315-K · desbaste en pasadas ≤ '+passes+' mm','45804 · flancos de 14°','46170-K · hombros y contorno'],axisMotion:'XYZ; sin rotación durante el corte'},
-   {id:'STRUT-B',part:'strut',fixture:'Volteo manual de 180° con registro si el reverso lo requiere',spindleAxis:'Z fijo',operations:['Acabado de la cara opuesta cuando el plan de sujeción lo requiera'],axisMotion:'XYZ; volteo manual entre puestas'}
+   {id:'HUB-A',part:'receiver',fixture:'Cuna fija; cara A hacia arriba con dos datums de registro Ø6 mm en zona no estructural',spindleAxis:'Z fijo, normal a la cara A',faceDepth,operations:['46315-K · retirar hasta '+faceDepth.toFixed(2)+' mm en pasadas ≤ '+passes+' mm','45804 · flancos de cola de milano de 14°','46170-K · contorno y acabado de la cavidad'],axisMotion:'XYZ; sin rotación durante el corte'},
+   {id:'HUB-B',part:'receiver',fixture:'Volteo manual de 180°; localizar en los mismos dos datums Ø6 mm',spindleAxis:'Z fijo, normal a la cara B',faceDepth,operations:['Repetir la misma cavidad desde B hasta '+faceDepth.toFixed(2)+' mm, con 0.2 mm de encuentro','46170-K · terminar el perímetro exterior y comprobar el paso completo'],axisMotion:'XYZ; volteo manual entre puestas'},
+   {id:'STRUT-A',part:'strut',fixture:'Cuna angular fija; cara A hacia arriba, con dos datums Ø6 mm fuera del hombro',spindleAxis:'Z fijo, normal a la cara A',faceDepth,operations:['46315-K · perfilar macho a '+faceDepth.toFixed(2)+' mm por cara, pasadas ≤ '+passes+' mm','45804 · flancos de 14°','46170-K · hombros y contorno'],axisMotion:'XYZ; sin rotación durante el corte'},
+   {id:'STRUT-B',part:'strut',fixture:'Volteo manual de 180°; reubicar los mismos datums Ø6 mm',spindleAxis:'Z fijo, normal a la cara B',faceDepth,operations:['Repetir el perfil macho desde B hasta '+faceDepth.toFixed(2)+' mm, con 0.2 mm de encuentro','46170-K · acabar hombros y verificar coincidencia A/B'],axisMotion:'XYZ; volteo manual entre puestas'}
   ],
   stock:{
    receiver:{size:receiver,footprint:[receiver[0],receiver[1]]},
