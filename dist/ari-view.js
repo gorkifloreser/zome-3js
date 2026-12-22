@@ -18,7 +18,7 @@ export function seatView(canvas){
  scene.add(group)
  function reset(){
   zoom=1
-  ;[yaw,pitch]=({hub:[.22,.45],hubPlan:[0,0],hubCore:[.29,.55],hubBlank:[.2,.4],profile:[0,0],tools:[0,.1],zome:[.38,.45],socket:[.48,.8],tongue:[.62,-.63],node:[.34,.27]})[state?.mode]||[.91,.38]
+  ;[yaw,pitch]=({hub:[.22,.45],hubPlan:[0,0],hubCore:[.29,.55],hubBlank:[.2,.4],hubDiscs:[.38,.42],profile:[0,0],tools:[0,.1],zome:[.38,.45],socket:[.48,.8],tongue:[.62,-.63],node:[.34,.27]})[state?.mode]||[.91,.38]
   if(state?.mode==='zome'){
    const at=state.context.origin.clone().applyMatrix4(state.context.world)
    yaw=Math.atan2(at.x,at.z)-.25
@@ -49,6 +49,25 @@ export function seatView(canvas){
   if(!state)return
   const {r,context,pair,mode,sep,cam}=state
   const whole=mode==='zome',cut=mode==='profile'
+  if(mode==='hubDiscs'){
+   group.quaternion.identity()
+   const radius=45,thickness=4,offset=radius*.55
+   const disk=(color,position,rotation)=>{
+    const geometry=new T.CylinderGeometry(radius,radius,thickness,72,1,false)
+    const material=new T.MeshStandardMaterial({color,roughness:.68,metalness:.02,transparent:true,opacity:.76,side:T.DoubleSide})
+    const mesh=new T.Mesh(geometry,material)
+    mesh.position.copy(position);mesh.rotation.copy(rotation);group.add(mesh)
+    const edge=new T.LineSegments(new T.EdgesGeometry(geometry,18),new T.LineBasicMaterial({color,transparent:true,opacity:.95}))
+    mesh.add(edge)
+   }
+   // Hub disc lies in XY; the strut-end disc lies in XZ.
+   disk(0xb64bb2,V(-offset,0,0),new T.Euler(Math.PI/2,0,0))
+   disk(0x72bf24,V(offset,0,0),new T.Euler(0,0,0))
+   rod(V(-offset,0,0),V(offset,0,0),0xf7f5ed,1.1)
+   make(new T.SphereGeometry(2.8,20,14),0xffffff,V(-offset,0,0),false)
+   make(new T.SphereGeometry(2.8,20,14),0xffffff,V(offset,0,0),false)
+   draw();return
+  }
   if(state.hub){
    group.quaternion.identity()
    if(mode==='hubBlank'){
