@@ -5,7 +5,7 @@
   },
   "type": "module",
   "scripts": {
-    "test": "node controls.mjs && node qa/options.mjs && node purchasing.mjs && node guards.mjs && node testcnc.mjs && node testdoors.mjs && node frames.mjs && node testbench.mjs && node smoke.mjs && node audit.mjs",
+    "test": "node controls.mjs && node qa/options.mjs && node purchasing.mjs && node guards.mjs && node testcnc.mjs && node testdoors.mjs && node frames.mjs && node testbench.mjs && node smoke.mjs && node audit.mjs && node qa/strut.mjs",
     "test:registro": "node qa/fit12.mjs",
     "test:aberturas": "node qa/openings.mjs",
     "test:muesca": "node qa/muesca.mjs",
