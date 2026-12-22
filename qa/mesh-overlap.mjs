@@ -86,13 +86,16 @@ function triHits(A,B) {
   if(Math.min(...dA)>EPS||Math.max(...dA)<-EPS||Math.min(...dB)>EPS||Math.max(...dB)<-EPS)return false;
   const direction=cross(nA,nB),d2=norm2(direction);
   if(d2<=1e-18*lA*lA*lB*lB){
-    if(dA.some(x=>Math.abs(x)>EPS)||dB.some(x=>Math.abs(x)>EPS))return false;
-    return coplanarHits(A,B,nA);
+    // Coplanar overlap is face contact, not a positive-volume crossing.
+    // Ignore it here; true penetrations create a transverse intersection line.
+    return false;
   }
   const ca=planeCut(A,dB),cb=planeCut(B,dA);
   if(!ca.length||!cb.length)return false;
   const pa=ca.map(p=>dot(p,direction)),pb=cb.map(p=>dot(p,direction));
-  return Math.max(...pa)>=Math.min(...pb)-EPS&&Math.max(...pb)>=Math.min(...pa)-EPS;
+  const lo=Math.max(Math.min(...pa),Math.min(...pb));
+  const hi=Math.min(Math.max(...pa),Math.max(...pb));
+  return hi-lo>1e-5*Math.hypot(...direction);
 }
 function pairTree(a,b,hit) {
   if(!boxHits(a,b))return false;
