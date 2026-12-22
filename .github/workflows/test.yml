@@ -1,0 +1,38 @@
+name: Validación geométrica Zome
+
+on:
+  push:
+    branches:
+      - main
+      - codex/sprint-24-hub-interference-crown
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Full test suite
+        run: npm test
+      - name: Hub geometry
+        run: npm run test:hub
+      - name: Circular hub geometry
+        run: npm run test:circular
+      - name: Hub and strut perpendicular ports
+        run: npm run test:strut
+      - name: Existing dovetail seat study
+        run: npm run test:asiento

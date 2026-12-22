@@ -111,3 +111,5 @@ article :is(#pull,#doorBadge,#compass){top:var(--afterTabs,120px)}
 .hubSystem #pull:not([hidden]) + #dimline{top:calc(var(--afterTabs,120px) + 122px)}
 .hubSystem #keys{white-space:pre-wrap}
 
+
+#hubLegend span:before{background:#b64bb2}#hubLegend b:before{background:#72bf24}

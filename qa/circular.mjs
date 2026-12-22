@@ -6,6 +6,7 @@ import {review,hubSolids,flankMargin,survey} from '../dist/hub.js'
 import {currentNetwork,networkView,triangles} from '../dist/hub-network.js'
 import {defaults} from '../dist/cam-core.js'
 import {barAudit,hubAudit} from '../dist/hub-sim.js'
+import {buildCncProcessPlan} from '../dist/hub-report.js'
 
 const build=opts=>pieceBook(shell({w:90,t:39,base:5000,height:2000,sky:true,...opts}).cfg)
 const b=build({}),net=currentNetwork(b,.15)
@@ -22,7 +23,13 @@ assert.equal(q.bonds.length,0)
 assert.equal(r.ports.length,6)
 assert(Math.abs(r.round.sag-2.496)<.01)
 assert.deepEqual(net.all.cases.filter(x=>!review(x,cam).fits).map(x=>x.k),[])
-assert.throws(()=>currentNetwork(b,.15,{neck:30}),/no cabe/)
+const wideNeck=currentNetwork(b,.15,{neck:30}).all.cases[3]
+assert.equal(wideNeck.p.neck,30)
+assert(wideNeck.R>45,'Un cuello ancho debe aumentar el núcleo en lugar de invadir puertos')
+assert.throws(()=>currentNetwork(b,.15,{neck:43}),/entre 10 y 42/,
+ 'Los parámetros fuera de rango deben bloquearse antes del cálculo')
+assert.throws(()=>currentNetwork(b,.15,{neck:42,maxHubRadius:45}),/No cabe/,
+ 'El auto-dimensionado debe bloquear una geometría válida si su radio máximo es insuficiente')
 assert.equal(currentNetwork(b,.15,{neck:13}).all.cases[3].p.neck,13)
 assert.equal(currentNetwork(b,.15).all.cases[3].p.neck,12)
 const view=(book,mode,k,extra={})=>{
@@ -35,7 +42,7 @@ const view=(book,mode,k,extra={})=>{
  assert.equal(scene.children.length,v.disks+v.lines+v.blocked)
  assert(scene.children.every(o=>o.matrixWorld.elements.every(Number.isFinite)))
  if(mode==='full')assert.equal(v.blocked,currentNetwork(book,.15).overlap)
- if(mode==='crown'){assert.equal(v.blocked,16);assert.equal(v.lines,0)}
+ if(mode==='crown'){assert.equal(v.blocked,0);assert.equal(v.lines,16)}
  return [v.disks,v.lines+v.blocked]
 }
 assert.deepEqual(view(b,'full',4),[128,352])
@@ -70,6 +77,20 @@ const bars=barAudit(b,net.all,cam)
 assert.equal(bars.filter(b=>b.usable).length,22)
 assert.equal(bars.filter(b=>b.z>cam.stroke).length,14)
 const results=net.all.cases.map(h=>hubAudit(h,cam,.5))
+const process=buildCncProcessPlan({cam,bars,results})
+assert.equal(process.machine.axes,3)
+assert.equal(process.machine.fourthAxis,false)
+assert.equal(process.results.hubs.faceAccess,8)
+assert.equal(process.results.strutEnds.cradleAccess,44)
+assert.equal(process.results.bars.total,22)
+assert.equal(process.results.bars.fitHeightAndSpan,8)
+assert.equal(process.status,'BLOQUEADO')
+assert(process.setups.every(x=>x.axisMotion.includes('XYZ')))
+const seamPlan=buildCncProcessPlan({cam,bars:[],results:[{pocket:{access:true},check:{fits:true,bonds:['T01']},arms:[]}]})
+assert.equal(seamPlan.status,'BLOQUEADO','Una unión de pegado no debe atravesar un alojamiento')
+assert.equal(seamPlan.results.hubs.seamBlocked,1)
+assert(seamPlan.issues.some(x=>x.includes('pegado')))
+assert.equal(process.undercutPolicy.allowed,'Solo cola de milano de 14° con 45804, máximo 12.2 mm de profundidad de ensayo.')
 const tips=results.flatMap(x=>x.arms)
 assert.equal(results.filter(x=>x.pocket?.access).length,8)
 assert.equal(tips.length,44)
