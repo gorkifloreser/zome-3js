@@ -32,12 +32,12 @@ function fitsFootprint(size,cam){
  return x<=X+1e-7&&y<=Y+1e-7||y<=X+1e-7&&x<=Y+1e-7
 }
 
-// Receiver: model X → table X, model Z → table -Y, model Y → spindle Z.
-// This presents the female dovetail mouth to the fixed vertical spindle.
-const receiverToMachine=new T.Matrix4().makeBasis(V(1,0,0),V(0,0,-1),V(0,1,0))
-// Strut: model Y (beam axis) → table X, model Z → table Y, model X → spindle Z.
-// The end is machined in a static cradle; no rotary axis is used during a cut.
-const strutToMachine=new T.Matrix4().makeBasis(V(0,1,0),V(0,0,1),V(1,0,0))
+// Both coupon solids are built with their full 90 mm face in the XY
+// table plane and the real 39 mm section thickness on machine Z.
+// The open dovetail profile is machined from face A and then from B,
+// with a manual 180° flip. No fourth axis or angled spindle is required.
+const receiverToMachine=new T.Matrix4()
+const strutToMachine=new T.Matrix4()
 
 export function perpendicularMachineMeshes(model){
  if(!model?.prismH||!model?.prismM)throw Error('Faltan los sólidos del hub y del strut.')
@@ -68,6 +68,9 @@ export function perpendicularCncPlan(model,cam={}) {
  add('radius','Radio interior mínimo R3.2',p.round&&m.radius>=3.2,m.radius,3.2,'Radio interior compatible con la fresa recta de Ø6.35.')
  add('root','Ancho de fondo para fresa dovetail Ø12.7',m.cut>=0,m.floorWidth,dovetail?.d??null,'El ancho del fondo debe admitir el diámetro de corte.')
  add('dovetail-depth','Profundidad dentro del filo de 12.7 mm',p.depth<=Math.min(22,(dovetail?.h??0)-.5),p.depth,Math.min(22,(dovetail?.h??0)-.5),'Se conserva 0.5 mm de margen respecto del largo de filo.')
+ const faceDepth=p.w/2
+ add('two-face-depth','Profundidad por cara para el perfil pasante A/B',faceDepth<=22,faceDepth,22,'El perfil atraviesa el espesor completo; se reparte en dos puestas con un volteo manual. Cada cara debe quedar ≤22 mm.');
+
  add('dovetail-angle','Único socavado: cola de milano 14°',abs((dovetail?.a??0)-14)<1e-8,(dovetail?.a??null),14,'No se autorizan otros socavados.')
  add('fit-low','Holgura mínima con tolerancia ±0.2 mm/pieza',m.low>=0,m.low,0,'Holgura nominal por lado menos 0.4 mm de acumulación.')
  add('stock','El macho permanece dentro de la sección',m.stockMargin>=0,m.stockMargin,0,'No debe salir del polín real.')
