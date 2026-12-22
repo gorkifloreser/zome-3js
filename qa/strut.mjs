@@ -4,6 +4,7 @@ import * as T from '../dist/three.js'
 import {pieceBook} from '../dist/precision.js'
 import {shell} from '../dist/layout-config.js'
 import {hubAt} from '../dist/strut.js'
+import {review} from '../dist/hub.js'
 import {currentNetwork,localHub,networkView} from '../dist/hub-network.js'
 import {assembledHub} from '../dist/hub-ui.js'
 import {perpendicularSeat} from '../dist/perpendicular.js'
@@ -114,6 +115,26 @@ const crownAssembly=assembledHub(apex,apexNetwork.links,n)
 assert.equal(crownAssembly.tails.length,16)
 assert.equal(crownAssembly.blocked.length,0,'La corona no puede omitir barras')
 assert(crownAssembly.audit.every(x=>x.ok),'El núcleo de 16 puertos debe producir una malla cerrada')
+assert(crownAssembly.tails.every(x=>x.arr.every(Number.isFinite)),'La corona contiene barras con coordenadas no finitas')
+const crownProjection=(arr,angle)=>{
+ let lo=Infinity,hi=-Infinity
+ for(let i=0;i<arr.length;i+=3){
+  const q=arr[i+1]*cos(angle)-arr[i]*sin(angle)
+  lo=min(lo,q);hi=max(hi,q)
+ }
+ return [lo,hi]
+}
+let crownClearance=Infinity
+for(const [i,u] of crownAssembly.tails.entries())for(const v of crownAssembly.tails.slice(i+1)){
+ const angle=(u.f.dir+v.f.dir)/2+(v.f.dir<u.f.dir?Math.PI:0)
+ crownClearance=min(crownClearance,crownProjection(v.arr,angle)[0]-crownProjection(u.arr,angle)[1])
+}
+assert(crownClearance>=1-1e-6,'Las 16 barras de la corona deben conservar al menos 1 mm de separación proyectada')
+assert(apex.web>=12-1e-6&&apex.wall>=12,'El núcleo de corona debe conservar pared y tabiques mínimos')
+const crownBlank=review(apex,{...defaults,tableX:600,tableY:500})
+assert(crownBlank.fits,'El blank laminado de la corona debe caber en la mesa CNC')
+assert.equal(crownBlank.bonds.length,0,'Ninguna línea de pegado debe cruzar una cola de milano')
+assert(crownBlank.length<=600&&crownBlank.width<=500,'El blank laminado debe respetar la mesa de 600 × 500 mm')
 const crownEdges=apexNetwork.links.byCode.get('Z01')
 assert.equal(crownEdges.length,16)
 assert(crownEdges.every(x=>x.bar.ok),'Las 16 barras de la corona deben quedar ensambladas')
