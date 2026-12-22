@@ -4,6 +4,7 @@
 // This is a geometric QA check, not a structural or CAM collision simulation.
 const EPS = 1e-7;
 const LEAF = 8;
+const geometryCache = new WeakMap();
 const V = (a, i) => [a[i], a[i + 1], a[i + 2]];
 const sub = (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]];
 const cross = (a, b) => [
@@ -137,12 +138,30 @@ function containmentSample(items) {
   for(let i=0;i<n;i++)out.push(items[Math.floor(i*(items.length-1)/Math.max(1,n-1))].c);
   return out;
 }
+function geometry(arr) {
+  if(!arr||typeof arr!=='object')throw Error('La malla debe ser un arreglo numérico.');
+  const cached=geometryCache.get(arr);
+  if(cached)return cached;
+  const tris=triangles(arr),box=bounds(tris);
+  const value={tris,box,tree:tree(tris.slice()),samples:containmentSample(tris)};
+  geometryCache.set(arr,value);
+  return value;
+}
+function boxContains(a,b) {
+  return [0,1,2].every(k=>a.lo[k]<=b.lo[k]+EPS&&a.hi[k]>=b.hi[k]-EPS);
+}
 export function meshOverlap3D(arrA,arrB) {
-  const A=triangles(arrA),B=triangles(arrB);
-  if(!A.length||!B.length)return {intersects:false,kind:null,surfacePairs:0};
-  const a=tree(A),b=tree(B),pairs=[];
-  if(pairTree(a,b,pairs))return {intersects:true,kind:'surface',surfacePairs:pairs.length,examples:pairs.slice(0,4)};
-  for(const p of containmentSample(A))if(inside(p,B))return {intersects:true,kind:'contained-A-in-B',surfacePairs:0};
-  for(const p of containmentSample(B))if(inside(p,A))return {intersects:true,kind:'contained-B-in-A',surfacePairs:0};
+  const A=geometry(arrA),B=geometry(arrB);
+  if(!A.tris.length||!B.tris.length)return {intersects:false,kind:null,surfacePairs:0};
+  const pairs=[];
+  if(pairTree(A.tree,B.tree,pairs))return {intersects:true,kind:'surface',surfacePairs:pairs.length,examples:pairs.slice(0,4)};
+  // With disjoint closed surfaces, a volume overlap can only be full
+  // containment; that requires the contained AABB to fit inside the other.
+  if(boxContains(A.box,B.box)){
+    for(const p of A.samples)if(inside(p,B.tris))return {intersects:true,kind:'contained-A-in-B',surfacePairs:0};
+  }
+  if(boxContains(B.box,A.box)){
+    for(const p of B.samples)if(inside(p,A.tris))return {intersects:true,kind:'contained-B-in-A',surfacePairs:0};
+  }
   return {intersects:false,kind:null,surfacePairs:0};
 }
