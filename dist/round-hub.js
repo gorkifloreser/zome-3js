@@ -28,12 +28,24 @@ function profile(R,w,p,offset){
 // Each socket is separated from the adjacent bisector by at least 6.1 mm,
 // including its rounded corners. This is a geometry bound, not a load rating.
 export function disk(w,p,ports){
- const R=w/2,male=profile(R,w,p,0),female=profile(R,w,p,p.gap)
- if(!male||!female)throw Error('El perfil no cabe en el disco de un solo polín. Reduce el cuello o revisa la entrada.')
- const beta=max(...female.cut.map(([x,y])=>Math.atan2(abs(y),x)+asin(min(1,6.1/hypot(x,y)))))
- const half=female.a+min(2.8/R,(beta-female.a)*.55)
+ // A compact single-polín hub is preferred. When too many sockets crowd
+ // the circumference, grow the circular core and laminate additional
+ // 90 mm strips rather than silently overlapping the ports.
+ const requested=max(w/2,p.hubRadius??w/2)
+ const maxRadius=max(requested,p.maxHubRadius??w*3)
+ let chosen=null
+ for(let R=requested;R<=maxRadius+1e-7;R+=.5){
+  const male=profile(R,w,p,0),female=profile(R,w,p,p.gap)
+  if(!male||!female)continue
+  const beta=max(...female.cut.map(([x,y])=>Math.atan2(abs(y),x)+asin(min(1,6.1/hypot(x,y)))))
+  const half=female.a+min(2.8/R,(beta-female.a)*.55)
+  const delta=2*beta
+  if(delta*ports.length<=tau+1e-8){chosen={R,male,female,beta,half,delta};break}
+ }
+ if(!chosen)throw Error('No cabe el hub de '+ports.length+' puertos dentro del diámetro máximo de '+maxRadius.toFixed(1)+' mm. Reduce cuello/profundidad o cambia el diseño del nudo.')
+ const {R,male,female,beta,half,delta}=chosen
  male.half=female.half=half
- const delta=2*beta,n=ports.length,invalid=delta*n>tau+1e-8
+ const n=ports.length,invalid=false
  const gaps=ports.map((e,i)=>(ports[(i+1)%n].a-e.a+tau)%tau)
  const deficit=gaps.map(g=>delta-g)
  function bound(i,step){
@@ -85,7 +97,7 @@ export function disk(w,p,ports){
   f.plus=run(f.arm.extent,shift,f.tip.at(-1))
   h.minus=run(h.arm.extent,-shift,[h.tip[0][0],-h.tip[0][1]])
  }
- return {R,male,female,web,sag,outer,tip,mouth,reason,delta,seatWidth:2*R*sin(half)}
+ return {R,male,female,web,sag,outer,tip,mouth,reason,delta,seatWidth:2*R*sin(half),autoSized:R>requested+1e-7,requestedRadius:requested}
 
 }
 // Interior of the circular stock. Flat end contact would only be tangential.
@@ -98,8 +110,10 @@ export function rimBetween(round,f,previous){
  return [...at(outer.slice(1),previous.a),...arc(R,A,B,2).slice(1,-1),...at(flip(outer.slice(1)),f.a)]
 }
 export function circleLayout(R,w,pad){
- const count=1
- if(abs(w-2*R)>1e-7)throw Error("El diámetro debe coincidir con el ancho medido.")
+ // A single 90 mm strip remains the preferred blank. Larger hubs are
+ // assembled from parallel strips; side allowance is included when seams
+ // need room for holding and glue-up.
+ const count=R<=w/2+1e-7?1:ceil((2*R+2*pad)/w)
  return {a:0,x:0,y:0,L:2*R,width:2*R,caliper:2*R,pad,count}
 }
 // Minimum horizontal separation on the straight flanks (same depth).
