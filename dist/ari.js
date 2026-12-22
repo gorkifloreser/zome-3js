@@ -83,7 +83,7 @@ export function designSeat(opts={}){
  const mixSide=max(0,(w-Hw)/2),tilt=abs(angle-90)
  const marks={clearance,low:clearance-.4,high:clearance+.4,throat,head,capture,straight,stockMargin,
   floorWidth,cut,shoulder,support,wall:Ht-depth,tilt,shift,mixSide,span:max(0,(Hw+w)/2+16),h,
-  minNeck:dovetail.d-2*(gap+depth*tan(alpha)-r*fillet),
+  minNeck:dovetail.d-2*(gap+depth*tan(alpha)-r*fillet),radius:r,
   slopeSpan:t*abs(k),rootDifference:r*fillet}
  return {p,marks,H,M,Ht,Hw,L,prismH,prismM,audit}
 }
