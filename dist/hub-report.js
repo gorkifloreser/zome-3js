@@ -3,7 +3,7 @@ const by=id=>document.getElementById('hub'+id)
 const value=n=>F(n,2)
 const place=k=>k?'N'+String(k).padStart(2,'0'):'Cima'
 export const controls=`<details id="hubTests"><summary>Simulación CNC · 3 ejes</summary>
-<p>Prueba la fresa plana en los alojamientos y compara las puntas sobre mesa y en cuna inclinada.</p>
+<p>Audita los alojamientos del hub y las puntas de strut para CNC de 3 ejes. A/B son puestas con volteo manual; no se usa cuarto eje.</p>
 <div class="ariTwin"><label>Caras de la barra<select id="hubSides"><option value="2">A + B · volteo</option><option value="1">Solo A</option></select></label><label>Malla de cálculo<select id="hubGrid"><option value="0.5">0.50 mm</option><option value="0.25">0.25 mm</option></select></label></div>
 <div class="ariButtons"><button id="hubRun">Este nudo</button><button id="hubBatch">Todo el zome</button></div>
 <div id="hubProgress" role="status"></div><div id="hubResults"></div><button id="hubExport" hidden>Descargar auditoría · JSON</button>
@@ -124,6 +124,7 @@ export function installAudit(context,save){
    }
    if(data.done){
     task.terminate();worker=null
+    report.cncPlan=buildCncProcessPlan(report)
     show(report)
     by('Export').hidden=false
     by('Export').onclick=()=>save('CNC-'+r.p.shape+'-'+(batch?'lote':place(r.k))+'.json',JSON.stringify(report,null,2))
