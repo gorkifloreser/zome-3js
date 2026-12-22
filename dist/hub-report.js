@@ -16,14 +16,16 @@ function table(headers,rows){
 export function buildCncProcessPlan(report){
  const {cam,bars,results}=report
  const tips=results.flatMap(x=>x.arms||[])
- const accessibleHubs=results.filter(x=>x.pocket?.access&&x.check?.fits).length
+ const seamBlocked=results.filter(x=>x.check?.bonds?.length).length
+ const accessibleHubs=results.filter(x=>x.pocket?.access&&x.check?.fits&&!x.check?.bonds?.length).length
  const accessibleJigs=tips.filter(x=>x.jig?.access).length
  const heightBlocked=bars.filter(x=>!x.usable||!Number.isFinite(x.z)||x.z>cam.stroke)
  const longBlocked=bars.filter(x=>x.usable&&x.span>1000)
  const hubBlocked=results.length-accessibleHubs
  const jigBlocked=tips.length-accessibleJigs
  const issues=[]
- if(hubBlocked)issues.push(hubBlocked+' núcleo(s) sin acceso vertical o fuera de mesa')
+ if(hubBlocked)issues.push(hubBlocked+' núcleo(s) sin acceso vertical, fuera de mesa o con juntas de pegado cruzando cavidades')
+ if(seamBlocked)issues.push(seamBlocked+' núcleo(s) con una línea de pegado atravesando una cavidad')
  if(jigBlocked)issues.push(jigBlocked+' extremo(s) no accesibles en cuna fija')
  if(heightBlocked.length)issues.push(heightBlocked.length+' familia(s) exceden gálibo Z o no tienen tramo útil')
  if(longBlocked.length)issues.push(longBlocked.length+' familia(s) superan el largo máximo de 1000 mm')
@@ -37,7 +39,7 @@ export function buildCncProcessPlan(report){
   toolpathCollisionSimulation:false,
   machine:{axes:3,fixedSpindleAxis:'Z',fourthAxis:false,manualFlip180:true,table:[cam.tableX,cam.tableY],zStroke:cam.stroke},
   results:{
-   hubs:{total:results.length,faceAccess:accessibleHubs,blocked:hubBlocked},
+   hubs:{total:results.length,faceAccess:accessibleHubs,blocked:hubBlocked,seamBlocked},
    strutEnds:{total:tips.length,cradleAccess:accessibleJigs,blocked:jigBlocked},
    bars:{total:bars.length,fitHeightAndSpan:bars.length-heightBlocked.length,blocked:heightBlocked.length,tooLong:longBlocked.length}
   },
