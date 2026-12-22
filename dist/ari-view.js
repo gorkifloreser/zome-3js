@@ -34,10 +34,10 @@ export function seatView(canvas){
   m.position.copy(pos);group.add(m)
   return m
  }
- const solid=(a,c,z)=>{
+ const solid=(a,c,offset=V())=>{
   const g=new T.BufferGeometry()
   g.setAttribute('position',new T.Float32BufferAttribute(a,3));g.computeVertexNormals()
-  return make(g,c,V(0,0,z))
+  return make(g,c,typeof offset==='number'?V(0,0,offset):offset)
  }
  function rod(a,b,color,width){
   const d=b.clone().sub(a)
@@ -96,8 +96,9 @@ export function seatView(canvas){
    make(new T.CylinderGeometry(b.shank/2,b.shank/2,b.L-b.h,48),0xc8dfe7,V(32,(b.L+b.h)/2,0),false)
   }else if(!whole){
    const distance=mode==='pair'?r.marks.span*sep/200:0
-   if(mode!=='tongue')solid(cut?prism(r.H,r.Hw,true):r.prismH,teal,-distance)
-   if(mode!=='socket')solid(cut?prism(r.M,r.p.w,true):r.prismM,amber,distance)
+   const separation=state.separationVector?V(...state.separationVector).normalize():V(0,0,1)
+   if(mode!=='tongue')solid(cut?prism(r.H,r.Hw,true):r.prismH,teal,separation.clone().multiplyScalar(-distance))
+   if(mode!=='socket')solid(cut?prism(r.M,r.p.w,true):r.prismM,amber,separation.clone().multiplyScalar(distance))
   }
   if(whole)group.quaternion.setFromRotationMatrix(context.world)
   else group.quaternion.identity()
