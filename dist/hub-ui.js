@@ -9,6 +9,7 @@ import {stlFrom,zip} from './workshop.js'
 import {F} from './cam-core.js'
 const mm=x=>F(x,2)+' mm'
 const ang=x=>F(x*180/Math.PI,2)+'°'
+const csv=rows=>'\ufeff'+rows.map(row=>row.map(x=>'\"'+String(x).replaceAll('\"','\"\"')+'\"').join(',')).join('\\r\\n')
 const id=k=>k?'N'+String(k).padStart(2,'0'):'Cima'
 const modes=[['hub','Barras completas'],['hubPerp','Asiento perpendicular'],['hubCore','Solo núcleo'],['hubPlan','Planta'],['hubBlank','Retazo']]
 const inputs=[['pocket','Vaciado Z · mm',10,12.7],['depth','Entrada radial XY · mm',12,28],['neck','Cuello teórico · mm',10,42],['flare','Ángulo en planta · °',8,22],['gap','Juego nominal · mm',0,1.5]]
@@ -66,10 +67,19 @@ export function assembledHub(r,links,n){
  return {...hub,full:true,tails,blocked}
 }
 export function hubFiles(r,hub,cam,all){
+ const control=review(r,cam),count=r.stock.count,width=r.w*count,pad=r.stock.pad??15
+ const base=r.stock.y-width/2,length=control.length
+ const stripRows=[['Nudo','Tira','Largo_mm','Ancho_mm','Espesor_mm','Orientacion_deg','Borde_inferior_mm','Borde_superior_mm','Centro_mm','Junta_despues_mm','Reserva_extremo_mm']]
+ const strips=Array.from({length:count},(_,i)=>{
+  const lo=base+i*r.w,hi=lo+r.w,center=(lo+hi)/2,joint=i<count-1?hi:null
+  stripRows.push([id(r.k),i+1,length,r.w,r.t,F(r.stock.a*180/Math.PI,2),F(lo,2),F(hi,2),F(center,2),joint==null?'':F(joint,2),pad])
+  return {index:i+1,length,width:r.w,thickness:r.t,edgeLow:lo,edgeHigh:hi,center,jointAfter:joint}
+ })
  const files={'nucleo.stl':stlFrom([{arr:hub.arr}])}
  for(const x of hub.tails)files[(hub.full?'barra-'+x.code+'-':'extremo-')+x.f.arm.id+'.stl']=stlFrom([{arr:x.arr}])
- files['estudio.json']=JSON.stringify({omitidas:hub.blocked,largos:hub.full?hub.tails.map(x=>[x.code,x.span]):undefined,circunferencia:r.round?2*Math.PI*r.R:null,uso:hub.full?'Barras completas y disco de estudio en posición local. Sin validación CAM o estructural. Z exterior.':'Probeta digital. Sin validación CAM ni estructural. Muestras parciales en posición local. Z exterior.',unidades:'mm y grados, salvo a en radianes',nudo:id(r.k),diametro:r.round?2*r.R:null,flecha:r.round?.sag,seccion:[r.w,r.t],parametros:r.p,bruto:r.stock,litros:volume(r,hub,review(r,cam)),control:review(r,cam),caras:r.ports.map(f=>({barra:f.arm.id,azimut:ang(f.a),inclinacion:ang(f.arm.tilt),vaciadoMin:f.shallow,vaciadoMax:f.deep})),barras:all.bars},null,2)
- files['niveles.csv']=['Nudo,Barras,Ancho_min_mm,Retazos,Largo_retazo_mm,Tramo_min_mm,Giro_max_grados',...all.cases.map(x=>[id(x.k),x.ports.length,x.blank.caliper,x.stock.count,review(x,cam).length,x.space,x.roll].join(','))].join('\r\n')
+ files['tiras-nucleo.csv']=csv(stripRows)
+ files['estudio.json']=JSON.stringify({omitidas:hub.blocked,largos:hub.full?hub.tails.map(x=>[x.code,x.span]):undefined,circunferencia:r.round?2*Math.PI*r.R:null,blankLaminado:{count,length,width,thickness:r.t,pad,orientationDeg:F(r.stock.a*180/Math.PI,2),bonds:control.bonds,strips},uso:hub.full?'Barras completas y núcleo laminado de estudio en posición local. Sin validación CAM o estructural. Z exterior.':'Probeta digital. Sin validación CAM ni estructural. Muestras parciales en posición local. Z exterior.',unidades:'mm y grados, salvo a en radianes',nudo:id(r.k),diametro:r.round?2*r.R:null,flecha:r.round?.sag,seccion:[r.w,r.t],parametros:r.p,bruto:r.stock,litros:volume(r,hub,control),control,caras:r.ports.map(f=>({barra:f.arm.id,azimut:ang(f.a),inclinacion:ang(f.arm.tilt),vaciadoMin:f.shallow,vaciadoMax:f.deep})),barras:all.bars},null,2)
+ files['niveles.csv']=['Nudo,Barras,Ancho_min_mm,Retazos,Largo_retazo_mm,Tramo_min_mm,Giro_max_grados',...all.cases.map(x=>[id(x.k),x.ports.length,x.blank.caliper,x.stock.count,review(x,cam).length,x.space,x.roll].join(','))].join('\\r\\n')
  return files
 }
 export function installHub(info,save,whole){
