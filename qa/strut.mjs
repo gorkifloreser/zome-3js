@@ -75,6 +75,14 @@ assert.equal(sixAssembly.tails.length,6)
 assert.equal(sixAssembly.blocked.length,0)
 assert(sixAssembly.audit.every(x=>x.ok),'El nudo de seis barras contiene una malla abierta')
 
+// Preserve the full 16-port crown refusal test separately from the
+// single-port perpendicular coupon. A single test coupon does not imply
+// that a 16-way hub blank is manufacturable as one body.
+const apexBook=make({sky:false}),apexNetwork=currentNetwork(apexBook,.15)
+const apex=apexNetwork.all.cases.find(r=>r.k===0)
+assert.equal(apex.ports.length,16)
+assert.match(apex.reason,/Se requieren/)
+
 // A perpendicular port is a single receiver/strut coupon oriented to the
 // actual 3D axis of the selected Zome arm, not a flattened generic demo.
 function checkPerpendicular(node,arm,sideCount){
@@ -107,10 +115,9 @@ for(const port of six.ports.slice(1))checkPerpendicular(six,port.arm,n)
 const four=net.all.cases.find(r=>r.ports.length===4)
 assert(four,'Falta un nudo de cuatro barras para la prueba perpendicular')
 checkPerpendicular(four,four.ports[0].arm,n)
-const apexBook=make({sky:false}),apexNetwork=currentNetwork(apexBook,.15)
-const apex=apexNetwork.all.cases.find(r=>r.k===0)
-assert.equal(apex.ports.length,16)
-checkPerpendicular(apex,apex.ports[0].arm,n)
+const apexNode=apexBook.nodes.find(node=>node.k===0)
+const apexPortCase={k:0,node:apexNode,w:apexBook.cfg.w,t:apexBook.cfg.t,p:{gap:.45}}
+checkPerpendicular(apexPortCase,apexNode.arms[0],n)
 for(const [sectionW,sectionT] of [[89,38],[89,89],[75,75],[100,50],[30,105]]){
  const sizedBook=make({w:sectionW,t:sectionT}),sizedNetwork=currentNetwork(sizedBook,.15)
  const sizedNode=sizedNetwork.all.cases.find(r=>r.ports.length===6)
