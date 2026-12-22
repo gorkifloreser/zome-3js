@@ -107,7 +107,19 @@ assert.deepEqual(collisions,[],
 const apexBook=make({sky:false}),apexNetwork=currentNetwork(apexBook,.15)
 const apex=apexNetwork.all.cases.find(r=>r.k===0)
 assert.equal(apex.ports.length,16)
-assert.match(apex.reason,/Se requieren/)
+assert.equal(apex.reason,'','La corona de 16 entradas debe auto-dimensionar su núcleo en vez de bloquear los puertos')
+assert(apex.R>45,'El núcleo de 16 puertos debe crecer por encima del diámetro de un solo polín')
+assert(apex.stock.count>=2,'El núcleo mayor debe indicar sus tiras laminadas')
+const crownAssembly=assembledHub(apex,apexNetwork.links,n)
+assert.equal(crownAssembly.tails.length,16)
+assert.equal(crownAssembly.blocked.length,0,'La corona no puede omitir barras')
+assert(crownAssembly.audit.every(x=>x.ok),'El núcleo de 16 puertos debe producir una malla cerrada')
+const crownEdges=apexNetwork.links.byCode.get('Z01')
+assert.equal(crownEdges.length,16)
+assert(crownEdges.every(x=>x.bar.ok),'Las 16 barras de la corona deben quedar ensambladas')
+const crownFiles=barFiles(apexBook,apexNetwork)
+assert('zome.gltf' in crownFiles&&!('parcial.gltf' in crownFiles),'La corona completa debe exportarse, no como modelo parcial')
+assert.equal(JSON.parse(crownFiles['estudio.json']).omitidas.length,0)
 
 // A perpendicular port is a single receiver/strut coupon oriented to the
 // actual 3D axis of the selected Zome arm, not a flattened generic demo.
