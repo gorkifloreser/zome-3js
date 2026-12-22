@@ -23,7 +23,11 @@ assert.equal(q.bonds.length,0)
 assert.equal(r.ports.length,6)
 assert(Math.abs(r.round.sag-2.496)<.01)
 assert.deepEqual(net.all.cases.filter(x=>!review(x,cam).fits).map(x=>x.k),[])
-assert.throws(()=>currentNetwork(b,.15,{neck:30}),/no cabe/)
+const wideNeck=currentNetwork(b,.15,{neck:30}).all.cases[3]
+assert.equal(wideNeck.p.neck,30)
+assert(wideNeck.R>45,'Un cuello ancho debe aumentar el núcleo en lugar de invadir puertos')
+assert.throws(()=>currentNetwork(b,.15,{neck:100}),/No cabe/,
+ 'El auto-dimensionado debe bloquear geometrías que no caben dentro del radio máximo')
 assert.equal(currentNetwork(b,.15,{neck:13}).all.cases[3].p.neck,13)
 assert.equal(currentNetwork(b,.15).all.cases[3].p.neck,12)
 const view=(book,mode,k,extra={})=>{
