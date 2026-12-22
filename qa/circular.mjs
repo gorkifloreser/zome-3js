@@ -6,6 +6,7 @@ import {review,hubSolids,flankMargin,survey} from '../dist/hub.js'
 import {currentNetwork,networkView,triangles} from '../dist/hub-network.js'
 import {defaults} from '../dist/cam-core.js'
 import {barAudit,hubAudit} from '../dist/hub-sim.js'
+import {buildCncProcessPlan} from '../dist/hub-report.js'
 
 const build=opts=>pieceBook(shell({w:90,t:39,base:5000,height:2000,sky:true,...opts}).cfg)
 const b=build({}),net=currentNetwork(b,.15)
@@ -70,6 +71,16 @@ const bars=barAudit(b,net.all,cam)
 assert.equal(bars.filter(b=>b.usable).length,22)
 assert.equal(bars.filter(b=>b.z>cam.stroke).length,14)
 const results=net.all.cases.map(h=>hubAudit(h,cam,.5))
+const process=buildCncProcessPlan({cam,bars,results})
+assert.equal(process.machine.axes,3)
+assert.equal(process.machine.fourthAxis,false)
+assert.equal(process.results.hubs.faceAccess,8)
+assert.equal(process.results.strutEnds.cradleAccess,44)
+assert.equal(process.results.bars.total,22)
+assert.equal(process.results.bars.fitHeightAndSpan,8)
+assert.equal(process.status,'BLOQUEADO')
+assert(process.setups.every(x=>x.axisMotion.includes('XYZ')))
+assert.equal(process.undercutPolicy.allowed,'Solo cola de milano de 14° con 45804, máximo 12.2 mm de profundidad de ensayo.')
 const tips=results.flatMap(x=>x.arms)
 assert.equal(results.filter(x=>x.pocket?.access).length,8)
 assert.equal(tips.length,44)
