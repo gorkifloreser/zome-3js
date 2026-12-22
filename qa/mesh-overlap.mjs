@@ -46,23 +46,52 @@ function tree(items) {
 function boxHits(a,b) {
   return [0,1,2].every(k=>a.lo[k]<=b.hi[k]+EPS&&b.lo[k]<=a.hi[k]+EPS);
 }
-function project(p,axis) { return p.map(x=>dot(x,axis)); }
-function separated(a,b,axis) {
-  if(norm2(axis)<1e-20)return false;
-  const A=project(a,axis),B=project(b,axis);
-  return Math.max(...A)<Math.min(...B)-EPS || Math.max(...B)<Math.min(...A)-EPS;
+function planeCut(tri, distances) {
+  const points=[];
+  const push=p=>{
+    if(!points.some(q=>Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2])<EPS))points.push(p);
+  };
+  for(let i=0;i<3;i++)if(Math.abs(distances[i])<=EPS)push(tri[i]);
+  for(let i=0;i<3;i++){
+    const j=(i+1)%3,di=distances[i],dj=distances[j];
+    if((di<-EPS&&dj>EPS)||(di>EPS&&dj<-EPS)){
+      const t=di/(di-dj);
+      push(add(tri[i],scale(sub(tri[j],tri[i]),t)));
+    }
+  }
+  return points;
+}
+function coplanarHits(A,B,normal) {
+  const drop=normal.map(Math.abs).indexOf(Math.max(...normal.map(Math.abs)));
+  const project=p=>drop===0?[p[1],p[2]]:drop===1?[p[0],p[2]]:[p[0],p[1]];
+  const a=A.map(project),b=B.map(project);
+  for(const tri of [a,b]){
+    for(let i=0;i<3;i++){
+      const p=tri[i],q=tri[(i+1)%3],edge=[q[0]-p[0],q[1]-p[1]],axis=[-edge[1],edge[0]];
+      const pa=a.map(v=>v[0]*axis[0]+v[1]*axis[1]);
+      const pb=b.map(v=>v[0]*axis[0]+v[1]*axis[1]);
+      if(Math.max(...pa)<Math.min(...pb)-EPS||Math.max(...pb)<Math.min(...pa)-EPS)return false;
+    }
+  }
+  return true;
 }
 function triHits(A,B) {
-  const ea=[sub(A[1],A[0]),sub(A[2],A[1]),sub(A[0],A[2])];
-  const eb=[sub(B[1],B[0]),sub(B[2],B[1]),sub(B[0],B[2])];
-  const na=cross(ea[0],sub(A[2],A[0]));
-  const nb=cross(eb[0],sub(B[2],B[0]));
-  const axes=[na,nb];
-  for(const x of ea)for(const y of eb)axes.push(cross(x,y));
-  // Necessary in-plane axes for coplanar and nearly coplanar triangles.
-  for(const x of ea)axes.push(cross(na,x));
-  for(const x of eb)axes.push(cross(nb,x));
-  return !axes.some(axis=>separated(A,B,axis));
+  const nA=cross(sub(A[1],A[0]),sub(A[2],A[0]));
+  const nB=cross(sub(B[1],B[0]),sub(B[2],B[0]));
+  const lA=Math.hypot(...nA),lB=Math.hypot(...nB);
+  if(lA<EPS||lB<EPS)return false;
+  const dA=A.map(p=>dot(nB,sub(p,B[0])));
+  const dB=B.map(p=>dot(nA,sub(p,A[0])));
+  if(Math.min(...dA)>EPS||Math.max(...dA)<-EPS||Math.min(...dB)>EPS||Math.max(...dB)<-EPS)return false;
+  const direction=cross(nA,nB),d2=norm2(direction);
+  if(d2<=1e-18*lA*lA*lB*lB){
+    if(dA.some(x=>Math.abs(x)>EPS)||dB.some(x=>Math.abs(x)>EPS))return false;
+    return coplanarHits(A,B,nA);
+  }
+  const ca=planeCut(A,dB),cb=planeCut(B,dA);
+  if(!ca.length||!cb.length)return false;
+  const pa=ca.map(p=>dot(p,direction)),pb=cb.map(p=>dot(p,direction));
+  return Math.max(...pa)>=Math.min(...pb)-EPS&&Math.max(...pb)>=Math.min(...pa)-EPS;
 }
 function pairTree(a,b,hit) {
   if(!boxHits(a,b))return false;
