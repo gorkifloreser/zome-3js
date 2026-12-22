@@ -6,6 +6,7 @@ import {hubAt} from '../dist/strut.js'
 import {currentNetwork,localHub,networkView} from '../dist/hub-network.js'
 import {assembledHub} from '../dist/hub-ui.js'
 import {perpendicularSeat} from '../dist/perpendicular.js'
+import {perpendicularCncPlan} from '../dist/cnc-joint.js'
 import {barFiles} from '../dist/bar-ui.js'
 import {barAudit} from '../dist/hub-sim.js'
 import {defaults} from '../dist/cam-core.js'
@@ -88,7 +89,16 @@ function checkPerpendicular(node,arm,sideCount){
  assert(abs(joint.frame.determinant-1)<1e-7)
  assert(joint.audit.every(x=>x.ok&&x.open===0&&x.volume>0))
  for(const mesh of [joint.prismH,joint.prismM])assert(mesh.every(Number.isFinite))
- return joint
+ const plan=perpendicularCncPlan(joint,defaults)
+ assert.equal(plan.machine.axes,3)
+ assert.equal(plan.machine.fourthAxis,false)
+ assert.equal(plan.gcodeGenerated,false)
+ assert.equal(plan.tools.dovetail.anglePerSide,14)
+ assert(plan.setups.every(s=>s.axisMotion.includes('XYZ')))
+ assert(plan.stock.receiver.footprint.every(Number.isFinite))
+ assert(plan.stock.strut.footprint.every(Number.isFinite))
+ assert.equal(plan.checks.find(x=>x.id==='angle').ok,true)
+ return {joint,plan}
 }
 for(const port of six.ports)checkPerpendicular(six,port.arm,n)
 const four=net.all.cases.find(r=>r.ports.length===4)
