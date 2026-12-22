@@ -136,7 +136,7 @@ export function installHub(info,save,whole){
    const v=volume(r,hub,q)
    $('CNC').insertAdjacentHTML('afterbegin','<p><b>Aprovechamiento local · '+F(v.yieldPct,1)+' %</b><br>'+F(v.net,3)+' L en el núcleo de '+F(v.gross,3)+' L de madera. Quedan '+F(v.removal,3)+' L entre recortes y viruta sin destino. Cero desperdicio pendiente.</p>')
    $('View').hidden=false;$('Save').disabled=false;draw()
-  }catch(e){error(e)}
+  }catch(e){error(e);if(mode==='hubPerp')draw()}
  }
  function buildPerpendicular(){
   const port=r?.ports.find(f=>f.arm.id===perpendicularArm)
