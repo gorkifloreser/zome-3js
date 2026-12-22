@@ -59,7 +59,7 @@ El ZIP de esta vista contiene los STL del receptor y del strut y un JSON con sec
 
 ## Sprint 26 · Puestas de CNC de tres ejes para Hub & Strut
 
-La variante **Asiento perpendicular** usa una pareja receiver/strut a 90° entre sus ejes, orientada al marco 3D real del puerto Zome. El receptor y el macho se exportan dos veces: en su posición de ensamble y en sendos marcos de preparación para mecanizado. El paquete ZIP contiene los cuatro STL, el JSON geométrico y `plan-cnc-3-ejes.json`.
+La variante **Asiento perpendicular** usa una pareja receiver/strut a 90° entre sus ejes, orientada al marco 3D real del puerto Zome. El receptor y el macho se exportan dos veces: en su posición de ensamble y en sendos marcos de preparación para mecanizado. Para la sección 90 × 39 mm, los 90 mm quedan en el plano XY de la mesa y los 39 mm en Z. El perfil pasante se mecaniza desde la cara A y se repite desde B con volteo manual y 0.2 mm de encuentro. El paquete ZIP contiene los cuatro STL, el JSON geométrico y `plan-cnc-3-ejes.json`.
 
 El plan propone un spindle Z fijo, puestas estáticas XYZ y volteos manuales de 180° entre caras; no usa un cuarto eje ni rotación durante el corte. Para el receptor, la boca del dovetail se presenta al husillo. Para el macho, el eje longitudinal se coloca sobre la mesa y la testa se presenta a la herramienta en una cuna fija. Las piezas se mecanizan por separado.
 
@@ -69,7 +69,7 @@ Reglas duras de la probeta perpendicular:
 - Radio interior mínimo R3.2 mm; pared residual ≥12 mm; hombros ≥10 mm.
 - Fondo de la hembra ≥Ø12.7 mm para alojar la herramienta dovetail.
 - Holgura de ensayo por lado 0.45 mm: reserva 0.4 mm para el apilamiento de tolerancias de ±0.2 mm por componente.
-- La sección del macho debe permanecer dentro del polín y los dos retazos deben caber en mesa y recorrido Z con su cuna.
+- La sección del macho debe permanecer dentro del polín. El perfil pasante se parte en dos profundidades iguales más 0.2 mm de solape; cada cara debe quedar ≤22 mm. Se reservan dos datums de registro Ø6 mm en una zona no estructural (su posición exacta sigue pendiente del útil real). Los dos retazos deben caber en mesa y recorrido Z con su cuna.
 
 La probeta cambia el ajuste de partida a cuello 16 mm y holgura 0.45 mm. No es un valor universal: cada sección se valida por separado. Por ejemplo, un 4×4 real de 89×89 mm se bloquea con el recorrido Z de 100 mm cuando se suma la altura de guía y prensa; una sección de 105×30 mm se bloquea por hombros insuficientes. No se deben forzar esos diseños; requieren redimensionar el nudo o cambiar el dispositivo.
 
