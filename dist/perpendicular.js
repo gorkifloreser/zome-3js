@@ -40,7 +40,7 @@ export function perpendicularSeat(r,arm,n,opts={}){
  return {
   ...model,prismH,prismM,audit,
   frame:{
-   angle:90,axis:axis.toArray(),receiver:side.toArray(),thickness:normal.toArray(),
+   angle:90,axis:axis.toArray(),seatNormal:axis.toArray(),receiver:side.toArray(),thickness:normal.toArray(),
    orthogonalityError:orthogonality,determinant
   },
   joint:{type:'perpendicular-seat',angle:90,port:arm.id,node:r.k,units:'mm'}
