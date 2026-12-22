@@ -63,7 +63,7 @@ export function barFiles(book,net){
   try{geometry(key,localHub(net,r).arr,1)}catch(e){issue=e.message}
   for(let i=0;i<(r.k?n:1);i++){
    const tag=vertexId(r.k,i,n)
-   discs.push([tag,key,w,F(w*Math.PI),t,r.ports.length,issue||'Estudio'])
+   discs.push([tag,key,2*r.R,F(2*Math.PI*r.R),t,r.ports.length,issue||'Estudio'])
    if(!issue)instance(key,tag,hubAt(r,n,i))
    else blocked.push([tag,issue])
   }
@@ -77,7 +77,7 @@ export function barFiles(book,net){
   files[blocked.length?'parcial.gltf':'zome.gltf']=JSON.stringify(model)
  }
  files['barras.csv']=csv(rows);files['discos.csv']=csv(discs)
- files['estudio.json']=JSON.stringify({uso:'Retícula íntegra sin vanos. Geometría de estudio. Sin autorización de mecanizado o de obra. Extrae la carpeta para abrir el glTF y conserva mallas.bin junto a él.',unidades:'STL y CSV en mm. glTF en metros, eje Y arriba.',seccion:[w,t],disco:{diametro:w,alto:t,circunferencia:Math.PI*w},muescas:net.all.cases[0].p,omitidas:blocked},null,2)
+ files['estudio.json']=JSON.stringify({uso:'Retícula íntegra sin vanos. Geometría de estudio. Sin autorización de mecanizado o de obra. Extrae la carpeta para abrir el glTF y conserva mallas.bin junto a él.',unidades:'STL y CSV en mm. glTF en metros, eje Y arriba.',seccion:[w,t],discos:net.all.cases.map(r=>({nudo:vertexId(r.k,0,n),diametro:2*r.R,alto:t,circunferencia:2*Math.PI*r.R,tiras:r.stock.count})),muescas:net.all.cases[0].p,omitidas:blocked},null,2)
  return files
 }
 export function installBars({change,save}){
