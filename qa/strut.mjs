@@ -5,6 +5,7 @@ import {shell} from '../dist/layout-config.js'
 import {hubAt} from '../dist/strut.js'
 import {currentNetwork,localHub,networkView} from '../dist/hub-network.js'
 import {assembledHub} from '../dist/hub-ui.js'
+import {perpendicularSeat} from '../dist/perpendicular.js'
 import {barFiles} from '../dist/bar-ui.js'
 import {barAudit} from '../dist/hub-sim.js'
 import {defaults} from '../dist/cam-core.js'
@@ -72,6 +73,37 @@ const sixAssembly=assembledHub(six,net.links,n)
 assert.equal(sixAssembly.tails.length,6)
 assert.equal(sixAssembly.blocked.length,0)
 assert(sixAssembly.audit.every(x=>x.ok),'El nudo de seis barras contiene una malla abierta')
+
+// A perpendicular port is a single receiver/strut coupon oriented to the
+// actual 3D axis of the selected Zome arm, not a flattened generic demo.
+function checkPerpendicular(node,arm,sideCount){
+ const joint=perpendicularSeat(node,arm,sideCount)
+ const axis=new T.Vector3(...joint.frame.axis)
+ const faceNormal=new T.Vector3(...joint.frame.seatNormal)
+ assert.equal(joint.joint.angle,90)
+ assert.equal(joint.marks.tilt,0)
+ assert(abs(joint.marks.slopeSpan)<1e-8)
+ assert(axis.dot(faceNormal)>1-1e-10,'La cara del hub no quedó perpendicular al eje del strut')
+ assert(joint.frame.orthogonalityError<1e-7)
+ assert(abs(joint.frame.determinant-1)<1e-7)
+ assert(joint.audit.every(x=>x.ok&&x.open===0&&x.volume>0))
+ for(const mesh of [joint.prismH,joint.prismM])assert(mesh.every(Number.isFinite))
+ return joint
+}
+for(const port of six.ports)checkPerpendicular(six,port.arm,n)
+const four=net.all.cases.find(r=>r.ports.length===4)
+assert(four,'Falta un nudo de cuatro barras para la prueba perpendicular')
+checkPerpendicular(four,four.ports[0].arm,n)
+const apexBook=make({sky:false}),apexNetwork=currentNetwork(apexBook,.15)
+const apex=apexNetwork.all.cases.find(r=>r.k===0)
+assert.equal(apex.ports.length,16)
+checkPerpendicular(apex,apex.ports[0].arm,n)
+for(const [sectionW,sectionT] of [[89,38],[89,89],[75,75],[100,50],[105,30]]){
+ const sizedBook=make({w:sectionW,t:sectionT}),sizedNetwork=currentNetwork(sizedBook,.15)
+ const sizedNode=sizedNetwork.all.cases.find(r=>r.ports.length===6)
+ assert(sizedNode)
+ checkPerpendicular(sizedNode,sizedNode.ports[0].arm,n)
+}
 
 const bars=barAudit(b,net.all,defaults)
 for(const row of bars)assert(abs(row.span-net.parts.get(row.code).span)<1e-7)
