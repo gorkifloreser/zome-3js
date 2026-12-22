@@ -11,7 +11,7 @@ export function barFiles(book,net){
  const {w,t,n}=book.cfg,files={},blocked=[]
  const rows=[['Pieza','Familia','Exterior_mm','Ancho_mm','Grosor_mm','Entre_ejes_mm','Tramo_recto_mm',...['E1','E2'].flatMap(e=>['Nudo','Entrada','Inclinacion_deg','Alabeo_local_deg','Desfase_ranura_deg'].map(s=>e+'_'+s)),'Estado']]
  const discs=[['Nudo','Plantilla','Diametro_mm','Circunferencia_mm','Grosor_mm','Cavidades','Estado']]
- const strips=[['Nudo','Tira','Largo_mm','Ancho_mm','Espesor_mm','Orientacion_deg','Borde_inferior_mm','Borde_superior_mm','Centro_mm','Junta_despues_mm','Reserva_extremo_mm']]
+ const strips=[['Nudo_tipo','Cantidad_nudos','Tira','Largo_mm','Ancho_mm','Espesor_mm','Orientacion_deg','Borde_inferior_mm','Borde_superior_mm','Centro_mm','Junta_despues_mm','Reserva_extremo_mm']]
  // One reference mesh per family. Matrices are column-major, Y up, metres.
  const model={asset:{version:'2.0',generator:'Caduaño · estudio'},scene:0,scenes:[{nodes:[]}],nodes:[],meshes:[],bufferViews:[],accessors:[],buffers:[],materials:[[.86,.46,.16],[.08,.50,.46]].map(rgb=>({pbrMetallicRoughness:{baseColorFactor:[...rgb,1],metallicFactor:0,roughnessFactor:.85},doubleSided:true}))}
  let offset=0
@@ -62,7 +62,7 @@ export function barFiles(book,net){
   const count=r.stock.count,width=r.w*count,pad=r.stock.pad??15,base=r.stock.y-width/2,length=Math.ceil(r.stock.L+2*pad)
   for(let i=0;i<count;i++){
    const lo=base+i*r.w,hi=lo+r.w,center=(lo+hi)/2
-   strips.push([vertexId(r.k,0,n),i+1,length,r.w,t,deg(r.stock.a),F(lo,2),F(hi,2),F(center,2),i<count-1?F(hi,2):'',pad])
+   strips.push([vertexId(r.k,0,n),r.k?n:1,i+1,length,r.w,t,deg(r.stock.a),F(lo,2),F(hi,2),F(center,2),i<count-1?F(hi,2):'',pad])
   }
   const key='Disco-N'+String(r.k).padStart(2,'0')
   let issue=''
@@ -83,7 +83,7 @@ export function barFiles(book,net){
   files[blocked.length?'parcial.gltf':'zome.gltf']=JSON.stringify(model)
  }
  files['barras.csv']=csv(rows);files['discos.csv']=csv(discs);files['tiras-nucleos.csv']=csv(strips)
- files['estudio.json']=JSON.stringify({uso:'Retícula íntegra sin vanos. Geometría de estudio. Sin autorización de mecanizado o de obra. Extrae la carpeta para abrir el glTF y conserva mallas.bin junto a él.',unidades:'STL y CSV en mm. glTF en metros, eje Y arriba.',seccion:[w,t],discos:net.all.cases.map(r=>({nudo:vertexId(r.k,0,n),diametro:2*r.R,alto:t,circunferencia:2*Math.PI*r.R,tiras:r.stock.count})),muescas:net.all.cases[0].p,omitidas:blocked},null,2)
+ files['estudio.json']=JSON.stringify({uso:'Retícula íntegra sin vanos. Geometría de estudio. Sin autorización de mecanizado o de obra. Extrae la carpeta para abrir el glTF y conserva mallas.bin junto a él.',unidades:'STL y CSV en mm. glTF en metros, eje Y arriba.',seccion:[w,t],discos:net.all.cases.map(r=>({nudo:vertexId(r.k,0,n),diametro:2*r.R,alto:t,circunferencia:2*Math.PI*r.R,tiras:r.stock.count,cantidad:r.k?n:1})),muescas:net.all.cases[0].p,omitidas:blocked},null,2)
  return files
 }
 export function installBars({change,save}){
