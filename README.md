@@ -41,3 +41,10 @@ La simulación de desbaste parte del disco ya perfilado. Proyecta rayos a interv
 En el ejemplo de 5 × 2 m con óculo, 16 lados y siete niveles activos, la sección de estudio es de 90 × 39 mm. Hay 128 núcleos y 352 barras. H01 y H02 presentan solapes. El bloque N02 no cabe en 600 × 500 mm. La versión del visor puede usarse para comparar propuestas, sin autorización para fabricar.
 
 Ejecuta `npm run test:circular` para verificar las mallas, los conteos del modelo, los paneles, los cambios de proporciones y el barrido CNC.
+
+
+## Sprint 24 · Regresiones de nudos y corona
+
+La batería general `npm test` incorpora ahora `qa/strut.mjs`. La prueba exige explícitamente que un nudo de seis barras entregue seis barras ensambladas, sin conexiones omitidas y con mallas cerradas. También comprueba que la corona de 16 entradas se identifique como un conflicto cuando el reparto angular no cabe en el disco de un solo polín: en ese caso se bloquea la exportación completa y se conserva únicamente el paquete parcial de estudio.
+
+La separación de 1 mm ya medida entre barras es una comprobación **proyectada** de los sólidos locales; no equivale a una detección general de intersecciones 3D entre triángulos. Siguen pendientes la colisión 3D global, una geometría alternativa para la corona de 16 entradas, la trayectoria real de inserción, el acceso del portaherramientas, la retención mecánica y los ensayos estructurales. Esta actualización es una mejora de verificación, no una autorización de fabricación.
