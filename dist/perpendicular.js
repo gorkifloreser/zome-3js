@@ -31,7 +31,7 @@ export function perpendicularSeat(r,arm,n,opts={}){
  const determinant=basis.determinant()
  if(abs(determinant-1)>1e-7)throw Error('La orientación perpendicular no conserva una base rígida.')
  const model=designSeat({
-  angle:90,w:r.w,t:r.t,depth:12,neck:16,gap:.45,
+  angle:90,w:r.t,t:r.w,depth:12,neck:16,gap:.45,
   floor:.4,round:true,...opts
  })
  const prismH=transformMesh(model.prismH,basis)
