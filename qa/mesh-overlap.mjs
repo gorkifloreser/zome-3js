@@ -90,7 +90,7 @@ function triHits(A,B) {
     // Ignore it here; true penetrations create a transverse intersection line.
     return false;
   }
-  const ca=planeCut(A,dB),cb=planeCut(B,dA);
+  const ca=planeCut(A,dA),cb=planeCut(B,dB);
   if(!ca.length||!cb.length)return false;
   const pa=ca.map(p=>dot(p,direction)),pb=cb.map(p=>dot(p,direction));
   const lo=Math.max(Math.min(...pa),Math.min(...pb));
