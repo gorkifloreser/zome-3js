@@ -41,9 +41,11 @@ const strutToMachine=new T.Matrix4().makeBasis(V(0,1,0),V(0,0,1),V(1,0,0))
 
 export function perpendicularMachineMeshes(model){
  if(!model?.prismH||!model?.prismM)throw Error('Faltan los sólidos del hub y del strut.')
+ const receiverSource=model.prismHLocal??model.prismH
+ const strutSource=model.prismMLocal??model.prismM
  return {
-  receiver:orient(model.prismH,receiverToMachine),
-  strut:orient(model.prismM,strutToMachine),
+  receiver:orient(receiverSource,receiverToMachine),
+  strut:orient(strutSource,strutToMachine),
   matrices:{
    receiver:receiverToMachine.toArray(),
    strut:strutToMachine.toArray()
