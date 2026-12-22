@@ -11,7 +11,7 @@ const mm=x=>F(x,2)+' mm'
 const ang=x=>F(x*180/Math.PI,2)+'°'
 const csv=rows=>'\ufeff'+rows.map(row=>row.map(x=>'\"'+String(x).replaceAll('\"','\"\"')+'\"').join(',')).join('\r\n')
 const id=k=>k?'N'+String(k).padStart(2,'0'):'Cima'
-const modes=[['hub','Barras completas'],['hubPerp','Asiento perpendicular'],['hubCore','Solo núcleo'],['hubPlan','Planta'],['hubBlank','Retazo']]
+const modes=[['hub','Barras completas'],['hubPerp','Asiento perpendicular'],['hubDiscs','Discos perpendiculares'],['hubCore','Solo núcleo'],['hubPlan','Planta'],['hubBlank','Retazo']]
 const inputs=[['pocket','Vaciado Z · mm',10,12.7],['depth','Entrada radial XY · mm',12,28],['neck','Cuello teórico · mm',10,42],['flare','Ángulo en planta · °',8,22],['gap','Juego nominal · mm',0,1.5]]
 const body=`
 <div class="ariTop"><div><div class="ariOver">CADUAÑO &nbsp; / &nbsp; NUDO EXPERIMENTAL</div><h2>Núcleo de madera</h2></div><button id="hubClose">Cerrar</button></div>
@@ -43,7 +43,7 @@ ${controls}
 <details><summary>Ajustar la muesca</summary><div class="ariTwin">${inputs.map(([name,n,l,u])=>'<label>'+n+'<input id="hub'+name+'" type="number" min="'+l+'" max="'+u+'" step="any" required></label>').join('')}</div><p>Estudio independiente de los ajustes de producción. El ángulo abre el perfil visto de frente. Los costados son verticales.</p><button id="hubReset">Restablecer</button></details>
 <details><summary>Tres ejes y material</summary><div id="hubCNC"></div></details>
 <details><summary>Ángulos y entrada por barra</summary><div id="hubList"></div></details>
-<details><summary>Qué falta para construir</summary><p>El modo Asiento perpendicular muestra una sola conexión del nudo por vez: la cara de apoyo del hub queda a 90° del eje real de la barra seleccionada. La probeta se rota al marco local del nudo, sin cambiar la retícula. No representa todavía un cuerpo de hub con todas sus entradas simultáneas.</p><p>Se prueban los ejes de la retícula sin aberturas. Las barras se muestran enteras, con fondos ajustados al giro de ambos apoyos. Los cortes se simulan por extremo. Falta validar la trayectoria de inserción, el cierre del último nudo y la estabilidad del conjunto.</p>
+<details><summary>Qué falta para construir</summary><p>El modo Discos perpendiculares es una referencia visual: disco morado para el hub y disco verde para el extremo del strut, con planos a 90° y una intersección compartida. No representa el volumen final ni un encastre fabricable.</p><p>El modo Asiento perpendicular muestra una sola conexión del nudo por vez: la cara de apoyo del hub queda a 90° del eje real de la barra seleccionada. La probeta se rota al marco local del nudo, sin cambiar la retícula. No representa todavía un cuerpo de hub con todas sus entradas simultáneas.</p><p>Se prueban los ejes de la retícula sin aberturas. Las barras se muestran enteras, con fondos ajustados al giro de ambos apoyos. Los cortes se simulan por extremo. Falta validar la trayectoria de inserción, el cierre del último nudo y la estabilidad del conjunto.</p>
 <p>Las colas se insertan desde el exterior. La forma ensanchada limita la salida radial ideal, pero la cara abierta permite levantamiento. Falta resolver la retención, los esfuerzos de succión, cortante y rajado, el sentido de la fibra, la humedad y el adhesivo para madera tratada. Se necesita cálculo y ensayo de un nudo a escala real.</p></details>
 <button id="hubSave">Descargar estudio · STL y datos</button>
 <div class="ariNote">La retícula conserva sus vértices y cambia el despiece. Sin código G ni autorización de corte u obra.</div>
@@ -90,9 +90,9 @@ export function installHub(info,save,whole){
  const audit=installAudit(()=>({book,cam,r:all?r:null}),save)
  function draw(){
   for(const b of $('Modes').children){if(!b.dataset.hub)continue;const on=b.dataset.hub===mode;b.classList.toggle('picked',on);b.setAttribute('aria-pressed',String(on))}
-  const sep=+$('Slide').value,blank=mode==='hubBlank',core=mode==='hubCore',perp=mode==='hubPerp'
+  const sep=+$('Slide').value,blank=mode==='hubBlank',core=mode==='hubCore',perp=mode==='hubPerp',discs=mode==='hubDiscs'
   $('PerpPick').hidden=!perp
-  $('Movement').hidden=blank||core
+  $('Movement').hidden=blank||core||discs
   $('MoveLabel').firstChild.textContent=perp?'Separar strut del asiento ':'Separar todas las barras '
   $('Value').textContent=sep+' %'
   if(perp){
@@ -112,6 +112,14 @@ export function installHub(info,save,whole){
    $('PerpInfo').innerHTML='<b>Unión receiver / strut: 90°</b><div>Puerto '+perpendicular.joint.port+' · inclinación real de la retícula '+ang(r.ports.find(x=>x.arm.id===perpendicularArm)?.arm.tilt??0)+'.</div><div>Error de ortogonalidad del marco: '+(Math.asin(perpendicular.frame.orthogonalityError)*1e6).toFixed(3)+' µrad · determinante '+perpendicular.frame.determinant.toFixed(6)+'.</div><div>Pared: '+mm(m.wall)+' · hombro: '+mm(m.shoulder)+' · captura geométrica: '+mm(m.capture)+'.</div><b>Puesta XYZ preliminar: '+(perpendicularPlan?.status??'SIN PLAN')+'</b>'+(failed.length?'<div><b>Bloqueos</b>'+failed.map(x=>'<p>'+x.label+' · '+x.detail+'</p>').join('')+'</div>':'<div>La geometría, sección y envolventes nominales caben en la propuesta XYZ; falta validar la herramienta en CAM.</div>')+'<small>La compatibilidad geométrica no sustituye CAM de herramienta/tuerca/prensas ni prueba física. Una conexión aislada, no un hub multipuerto completo.</small>'
    $('Readout').innerHTML=[[ '90°','Cara hub / eje strut'],[mm(perpendicular.marks.wall),'Pared del receptor'],[mm(perpendicular.marks.capture),'Captura geométrica'],[ang(r.ports.find(x=>x.arm.id===perpendicularArm)?.arm.tilt??0),'Inclinación Zome real']].map(([v,n])=>'<div><strong>'+v+'</strong>'+n+'</div>').join('')
    view.set({mode:'pair',r:perpendicular,sep,separationVector:perpendicular.frame.axis})
+   return
+  }
+  if(discs){
+   $('View').hidden=false;$('Save').disabled=true
+   $('Legend').innerHTML='<span style="--swatch:#b64bb2">Hub · disco morado</span><b>Strut · disco verde</b>'
+   $('Caption').textContent='Referencia conceptual: dos discos circulares perpendiculares que comparten un eje de intersección. No es todavía la geometría mecanizable de la unión.'
+   $('Readout').innerHTML=[['90°','Planos perpendiculares'],['Ø 90 mm','Diámetro ilustrativo de ambos discos'],['Conceptual','No exportable como pieza CNC']].map(([v,n])=>'<div><strong>'+v+'</strong>'+n+'</div>').join('')
+   view.set({mode:'hubDiscs',r,hub,sep})
    return
   }
   $('Readout').innerHTML=baseReadout
