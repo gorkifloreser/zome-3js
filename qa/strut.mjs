@@ -217,8 +217,8 @@ assert.deepEqual(apexEdges.map(x=>x.ends[0].port).sort(),
 assert(apexEdges.every(x=>x.ends[0].node==='CIMA'&&x.bar.ok),
  'Las dieciséis entradas de corona deben tener barras válidas')
 assert.equal(attempt.overlap,0,'La corona completa no debe omitir barras por falta de espacio')
-const crownFiles=barFiles(closed,attempt)
-assert('zome.gltf' in crownFiles&&!('parcial.gltf' in crownFiles))
-assert('STL_mm/Z01.stl' in crownFiles&&'STL_mm/Disco-N00.stl' in crownFiles)
-assert.equal(JSON.parse(crownFiles['estudio.json']).omitidas.length,0)
+const completeCrownFiles=barFiles(closed,attempt)
+assert('zome.gltf' in completeCrownFiles&&!('parcial.gltf' in completeCrownFiles))
+assert('STL_mm/Z01.stl' in completeCrownFiles&&'STL_mm/Disco-N00.stl' in completeCrownFiles)
+assert.equal(JSON.parse(completeCrownFiles['estudio.json']).omitidas.length,0)
 console.log({ports,error,clearance,parts:scene.nodes.length,unique:scene.meshes.length})
